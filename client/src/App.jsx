@@ -1,13 +1,26 @@
-import React from 'react';
-import './index.css'; // Ensure this is imported
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import "./index.css";
+
+import LandingPage from "./components/LandingPage";
+import CustomCursor from "./components/CustomCursor"; // glowing dot
 
 function App() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-blue-500">
-      <h1 className="text-4xl font-bold text-white">
-        ✅ Tailwind CSS is Working!
-      </h1>
-    </div>
+    <Router>
+      <div className="min-h-screen relative">
+        {/* App routes */}
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+        </Routes>
+
+        {/* Cursor System (global overlays, always active) */}
+         
+        <div className="fixed inset-0 pointer-events-none z-[999999]">
+          <CustomCursor /> {/* precise glowing dot */}
+        </div>
+      </div>
+    </Router>
   );
 }
 
