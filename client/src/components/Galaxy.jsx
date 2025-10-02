@@ -197,10 +197,6 @@ export default function Galaxy({
   useEffect(() => {
     if (!ctnDom.current) return;
     const ctn = ctnDom.current;
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isMobile = window.innerWidth < 768;
-    const effectiveDisableAnimation = disableAnimation || prefersReduced;
-
     const renderer = new Renderer({
       alpha: transparent,
       premultipliedAlpha: false
@@ -218,7 +214,7 @@ export default function Galaxy({
     let program;
 
     function resize() {
-      const scale = prefersReduced ? 0.6 : isMobile ? 0.8 : 1;
+      const scale = 1;
       renderer.setSize(ctn.offsetWidth * scale, ctn.offsetHeight * scale);
       if (program) {
         program.uniforms.uResolution.value = new Color(
@@ -242,18 +238,18 @@ export default function Galaxy({
         },
         uFocal: { value: new Float32Array(focal) },
         uRotation: { value: new Float32Array(rotation) },
-        uStarSpeed: { value: prefersReduced ? starSpeed * 0.2 : isMobile ? starSpeed * 0.6 : starSpeed },
-        uDensity: { value: prefersReduced ? density * 0.5 : isMobile ? density * 0.8 : density },
+        uStarSpeed: { value: starSpeed },
+        uDensity: { value: density },
         uHueShift: { value: hueShift },
-        uSpeed: { value: prefersReduced ? speed * 0.5 : speed },
+        uSpeed: { value: speed },
         uMouse: {
           value: new Float32Array([smoothMousePos.current.x, smoothMousePos.current.y])
         },
-        uGlowIntensity: { value: prefersReduced ? glowIntensity * 0.6 : glowIntensity },
+        uGlowIntensity: { value: glowIntensity },
         uSaturation: { value: saturation },
-        uMouseRepulsion: { value: mouseRepulsion && !prefersReduced },
-        uTwinkleIntensity: { value: prefersReduced ? twinkleIntensity * 0.3 : twinkleIntensity },
-        uRotationSpeed: { value: prefersReduced ? rotationSpeed * 0.5 : rotationSpeed },
+        uMouseRepulsion: { value: mouseRepulsion },
+        uTwinkleIntensity: { value: twinkleIntensity },
+        uRotationSpeed: { value: rotationSpeed },
         uRepulsionStrength: { value: repulsionStrength },
         uMouseActiveFactor: { value: 0.0 },
         uAutoCenterRepulsion: { value: autoCenterRepulsion },
@@ -264,15 +260,9 @@ export default function Galaxy({
     const mesh = new Mesh(gl, { geometry, program });
     let animateId;
 
-    let isVisible = !document.hidden;
-    function onVisibility() {
-      isVisible = !document.hidden;
-    }
-    document.addEventListener('visibilitychange', onVisibility);
-
     function update(t) {
       animateId = requestAnimationFrame(update);
-      if (!effectiveDisableAnimation && isVisible) {
+      if (!disableAnimation) {
         program.uniforms.uTime.value = t * 0.001;
         program.uniforms.uStarSpeed.value = (t * 0.001 * starSpeed) / 10.0;
       }
@@ -287,9 +277,7 @@ export default function Galaxy({
       program.uniforms.uMouse.value[1] = smoothMousePos.current.y;
       program.uniforms.uMouseActiveFactor.value = smoothMouseActive.current;
 
-      if (isVisible) {
-        renderer.render({ scene: mesh });
-      }
+      renderer.render({ scene: mesh });
     }
     animateId = requestAnimationFrame(update);
     ctn.appendChild(gl.canvas);
@@ -306,7 +294,7 @@ export default function Galaxy({
       targetMouseActive.current = 0.0;
     }
 
-    if (mouseInteraction && !prefersReduced) {
+    if (mouseInteraction) {
       ctn.addEventListener('mousemove', handleMouseMove);
       ctn.addEventListener('mouseleave', handleMouseLeave);
     }
@@ -320,7 +308,6 @@ export default function Galaxy({
       }
       ctn.removeChild(gl.canvas);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
-      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [
     focal,
