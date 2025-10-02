@@ -4,24 +4,17 @@ import { motion } from "framer-motion";
 
 const LandingPage = () => {
   return (
-    <main className="relative w-full h-screen overflow-hidden text-white" aria-labelledby="hero-heading">
-      {/* Galaxy Background */}
-      <div className="absolute inset-0 -z-10">
-        <Galaxy
-          mouseRepulsion
-          mouseInteraction
-          density={1.0}
-          glowIntensity={0.4}
-          saturation={0.2}
-          hueShift={220}
-          twinkleIntensity={0.8}
-          rotationSpeed={0.2}
-          repulsionStrength={2}
-        />
+    <div className="relative w-full h-screen overflow-hidden">
+      {/* Galaxy as background */}
+      <div className="absolute inset-0 z-10">
+        <Galaxy />
       </div>
 
       {/* Hero Section */}
-      <section className="flex flex-col items-center justify-center h-full px-6 text-center relative z-10" role="region" aria-label="Hero">
+      <main
+        className="relative w-full h-full flex flex-col items-center justify-center text-white text-center px-6 z-10"
+        aria-labelledby="hero-heading"
+      >
         {/* Brand / Logo */}
         <motion.h2
           className="text-lg md:text-2xl font-light tracking-widest uppercase text-gray-300 mb-4"
@@ -66,7 +59,7 @@ const LandingPage = () => {
         >
           <a
             href="#quote"
-            className="cursor-target px-8 py-3 rounded-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-400 
+            className="cursor-pointer px-8 py-3 rounded-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-400 
                        text-white font-semibold shadow-xl hover:scale-110 hover:shadow-[0_0_30px_8px_rgba(59,130,246,0.6)]
                        transition duration-300 ease-out backdrop-blur-md"
           >
@@ -74,7 +67,7 @@ const LandingPage = () => {
           </a>
           <a
             href="tel:+1234567890"
-            className="cursor-target px-8 py-3 rounded-full border border-gray-400 
+            className="cursor-pointer px-8 py-3 rounded-full border border-gray-400 
                        text-gray-300 font-semibold hover:bg-white/10 hover:scale-105
                        transition duration-300 backdrop-blur-sm"
           >
@@ -97,8 +90,8 @@ const LandingPage = () => {
           </motion.span>
           <p className="text-xs mt-2">Scroll</p>
         </motion.div>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 };
 
