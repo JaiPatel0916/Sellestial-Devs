@@ -6,7 +6,7 @@ const LandingPage = () => {
   return (
     <div className="relative w-full h-screen overflow-hidden">
       {/* Galaxy as background */}
-      <div className="absolute inset-0 -z-10">
+      <div className="absolute inset-0 z-10">
         <Galaxy />
       </div>
 
