@@ -1,4 +1,6 @@
 import { useRef, useEffect, useState } from "react";
+import Lanyard from "./Lanyard"
+
 
 const GooeyNavbar = ({ links }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -58,7 +60,7 @@ const GooeyNavbar = ({ links }) => {
         setTimeout(() => {
           try {
             element.removeChild(particle);
-          } catch {}
+          } catch { }
         }, t);
       }, 30);
     }
@@ -126,8 +128,16 @@ const GooeyNavbar = ({ links }) => {
       {/* Floating pill navbar container */}
       <nav className="backdrop-blur-lg bg-black/40 rounded-full shadow-lg px-6 py-3 flex items-center justify-between">
         {/* Brand */}
-        <div className="font-bold text-lg text-white">⚡ GooeyBrand</div>
+        {/* Brand + Lanyard */}
+        <div className="relative flex items-center justify-center">
+          {/* (Optional placeholder text for sizing) */}
+          <div className="font-bold text-lg text-white">⚡Sellestial Devs</div>
 
+          {/* Attach lanyard BELOW the navbar */}
+          <div className="absolute top-full left-1/2 -translate-x-1/2">
+            <Lanyard />
+          </div>
+        </div>
         {/* Desktop nav */}
         <ul
           ref={containerRef}
@@ -136,9 +146,8 @@ const GooeyNavbar = ({ links }) => {
           {links.map((link, index) => (
             <li
               key={index}
-              className={`cursor-pointer ${
-                activeIndex === index ? "text-yellow-300 font-bold" : ""
-              }`}
+              className={`cursor-pointer ${activeIndex === index ? "text-yellow-300 font-bold" : ""
+                }`}
               onClick={() => handleClick(index)}
             >
               <a href={link.href}>{link.label}</a>
@@ -167,9 +176,8 @@ const GooeyNavbar = ({ links }) => {
             {links.map((link, index) => (
               <li
                 key={index}
-                className={`cursor-pointer ${
-                  activeIndex === index ? "text-yellow-300" : ""
-                }`}
+                className={`cursor-pointer ${activeIndex === index ? "text-yellow-300" : ""
+                  }`}
                 onClick={() => handleClick(index)}
               >
                 <a href={link.href}>{link.label}</a>
