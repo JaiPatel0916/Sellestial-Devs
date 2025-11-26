@@ -78,7 +78,7 @@ export default function About() {
           <div
             key={i}
             ref={(el) => (cardsRef.current[i] = el)}
-            className="p-6 rounded-xl bg-gradient-to-b from-white/10 to-white/5 
+            className="cursor-target p-6 rounded-xl bg-gradient-to-b from-white/10 to-white/5 
             hover:scale-105 hover:shadow-xl hover:shadow-purple-700/30 
             transition-transform duration-300 ease-out"
           >

@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import "./index.css";
 
 import LandingPage from "./components/LandingPage";
-import CustomCursor from "./components/CustomCursor"; // glowing dot
+import TargetCursor from "./components/TargetCursor"; // glowing dot
 import GooeyNavbar from "./components/GooeyNavbar"; // NEW NAVBAR
 import About from "./components/About";
 function App() {
@@ -27,7 +27,7 @@ function App() {
 <About/>
         {/* Cursor System (global overlays, always active, above everything) */}
         <div className="fixed inset-0 pointer-events-none z-[999999]">
-          <CustomCursor />
+          <TargetCursor />
         </div>
       </div>
     </Router>
