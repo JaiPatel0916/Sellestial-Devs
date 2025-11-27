@@ -1,31 +1,36 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+// src/App.jsx
+import React, { useMemo } from "react";
+import { BrowserRouter as Router } from "react-router-dom";
 import "./index.css";
 
 import LandingPage from "./components/LandingPage";
-import TargetCursor from "./components/TargetCursor"; // glowing dot
-import GooeyNavbar from "./components/GooeyNavbar"; // NEW NAVBAR
+import TargetCursor from "./components/TargetCursor";
+import GooeyNavbar from "./components/GooeyNavbar";
 import About from "./components/About";
+import Services from "./components/Services";
+
+
+import useLenis from "./utils/useLenis";
+
 function App() {
-  // Define your nav links (these can later map to routes or scroll anchors)
-  const navLinks = [
+  // initialize Lenis once for the whole app
+  useLenis();
+
+  const navLinks = useMemo(() => [
     { label: "Home", href: "/" },
     { label: "About", href: "#about" },
     { label: "Services", href: "#services" },
     { label: "Portfolio", href: "#portfolio" },
     { label: "Contact", href: "#contact" },
-  ];
+  ], []);
 
   return (
     <Router>
       <div className="min-h-screen relative bg-gray-950 text-white">
-        {/* Sticky Gooey Navbar - all pages */}
         <GooeyNavbar links={navLinks} />
-
-        {/* App Routes */}
-        <LandingPage/>
-<About/>
-        {/* Cursor System (global overlays, always active, above everything) */}
+        <LandingPage />
+        <About />
+        <Services />
         <div className="fixed inset-0 pointer-events-none z-[999999]">
           <TargetCursor />
         </div>
