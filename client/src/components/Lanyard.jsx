@@ -130,7 +130,7 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
             rot.copy(card.current.rotation());
             card.current.setAngvel({
                 x: ang.x * 0.95,
-                y: ang.y + 0.5,   // spin
+                y: ang.y + 0.1,   // spin
                 z: ang.z * 0.95,
             });
         }
