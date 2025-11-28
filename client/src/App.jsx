@@ -8,6 +8,7 @@ import TargetCursor from "./components/TargetCursor";
 import GooeyNavbar from "./components/GooeyNavbar";
 import About from "./components/About";
 import Services from "./components/Services";
+import Pricing from "./components/Pricing"
 
 
 import useLenis from "./utils/useLenis";
@@ -31,6 +32,9 @@ function App() {
         <LandingPage />
         <About />
         <Services />
+        <Pricing />
+
+
         <div className="fixed inset-0 pointer-events-none z-[999999]">
           <TargetCursor />
         </div>
