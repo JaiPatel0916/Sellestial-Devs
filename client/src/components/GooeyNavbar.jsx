@@ -2,15 +2,6 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import Lanyard from "./Lanyard";
 
-/**
- * GooeyNavbar
- * - Lightweight particle burst on click (batched, performance-friendly)
- * - Underline indicator with ResizeObserver for robust positioning
- * - Mobile drawer + accessible nav items
- * - Automatically adds a "Pricing" link at the end if not present
- *
- * Replace your old GooeyNavbar with this file.
- */
 
 const defaultColors = ["#FFD166", "#06B6D4", "#7C3BFF", "#FF6BCB", "#6EE7B7"];
 
@@ -79,8 +70,6 @@ const GooeyNavbar = ({ links = [] }) => {
     // append all particles at once
     rootEl.appendChild(fragment);
 
-    // trigger animation by forcing a reflow then adding active class
-    // (CSS animation uses var(--time) for duration)
     requestAnimationFrame(() => {
       rootEl.classList.add("gs-active");
     });

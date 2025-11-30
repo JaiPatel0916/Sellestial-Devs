@@ -23,7 +23,7 @@ const LandingPage = () => {
             raysColor="#fbfbfbff"
             raysSpeed={1.5}
             lightSpread={0.8}
-            rayLength={2.5}
+            rayLength={5.5}
             followMouse={true}
             mouseInfluence={0.5}
             noiseAmount={0.1}

@@ -154,8 +154,7 @@ export default function About() {
           {/* Matched heading style (same as Pricing/Services) */}
           <h2
             id="about-heading"
-            className="about-head text-sm md:text-base tracking-widest uppercase font-semibold mb-3"
-            style={{ color: "rgba(255,255,255,0.92)", letterSpacing: "0.18em" }}
+            className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight"
           >
             About Sellestial DEVs
           </h2>
@@ -164,7 +163,7 @@ export default function About() {
             <span aria-hidden="true" className="block h-0" />
           </ScrollFloat>
 
-          <h3 className="about-head text-2xl md:text-3xl lg:text-4xl font-extrabold text-white mb-4">
+          <h3 className="about-head text-2xl md:text-3xl lg:text-2xl font-extrabold text-white mb-4">
             We build modern, high-performing websites
           </h3>
 
@@ -229,7 +228,7 @@ export default function About() {
                 {/* simple icon */}
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M3 7h18v13H3zM7 3h10v4H7z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
-              <Counter id="projects" end={150} suffix="+" label="Projects Completed" />
+              <Counter id="projects" end={10} suffix="+" label="Projects Completed" />
             </div>
           </div>
 
@@ -238,7 +237,7 @@ export default function About() {
               <div className="inline-flex items-center justify-center rounded-lg w-12 h-12 bg-gradient-to-br from-[#06B6D4] to-[#7C3BFF] text-white mb-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
-              <Counter id="customers" end={120} suffix="+" label="Satisfied Customers" />
+              <Counter id="customers" end={10} suffix="+" label="Satisfied Customers" />
             </div>
           </div>
 
@@ -247,7 +246,7 @@ export default function About() {
               <div className="inline-flex items-center justify-center rounded-lg w-12 h-12 bg-gradient-to-br from-[#4ADE80] to-[#06B6D4] text-white mb-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 2v6M12 22v-6M4.2 7.5l4.2 2.4M19.8 14.5l-4.2-2.4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </div>
-              <Counter id="years" end={5} suffix="+" label="Years Experience" />
+              <Counter id="years" end={2} suffix="+" label="Years Experience" />
             </div>
           </div>
 
