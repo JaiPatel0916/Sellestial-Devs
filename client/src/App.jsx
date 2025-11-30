@@ -10,6 +10,8 @@ import About from "./components/About";
 import Services from "./components/Services";
 import Pricing from "./components/Pricing"
 import Footer from "./components/Footer"
+import Projects from "./components/Projects"
+
 
 
 import useLenis from "./utils/useLenis";
@@ -32,6 +34,7 @@ function App() {
         <GooeyNavbar links={navLinks} />
         <LandingPage />
         <About />
+        <Projects />
         <Services />
         <Pricing />
 <Footer />
