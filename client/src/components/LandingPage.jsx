@@ -75,7 +75,7 @@ const LandingPage = () => {
           transition={{ delay: 0.65, duration: 0.8 }}
         >
           <a
-            href="#quote"
+            href="#contact"
             className="cursor-target px-8 py-3 rounded-full bg-blue-600 
            text-white font-semibold shadow-xl hover:scale-105 transition-transform duration-200 ease-out"
             aria-label="Get a Quote"

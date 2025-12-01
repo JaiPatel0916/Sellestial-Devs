@@ -5,12 +5,11 @@ import InfiniteMenu from "./InfiniteMenu";
 // Use import.meta.url to create robust URLs (works with canvas renderers + Vite)
 const Project1 = new URL("../assets/Project1.png", import.meta.url).href;
 const Project2 = new URL("../assets/Project2.png", import.meta.url).href;
-// If you have a third local image, add similarly:
-// const Project3 = new URL("../assets/Project3.png", import.meta.url).href;
+const Project3 = new URL("../assets/Project3.jpg", import.meta.url).href;
 
 const SAMPLE_ITEMS = [
   {
-    image: Project1, // <-- use the imported variable (not a string)
+    image: Project1, 
     link: "https://apnakabadiwala.com/",
     title: "Apna Kabadi Wala",
     description: "A streamlined web platform that enables users to easily book scrap pickup services, and get transparent scrap value estimates — making recycling simple and accessible.",
@@ -21,12 +20,12 @@ const SAMPLE_ITEMS = [
     title: "Dr. Shiv Clinic",
     description: "A modern clinic website enabling patients to book appointments online with real-time confirmation for Dr. Shiv Clinic in Nagpur.",
   },
-//   {
-//     image: "https://picsum.photos/760/520?random=3",
-//     link: "/projects/project-3",
-//     title: "Portfolio Site",
-//     description: "Modern portfolio with CMS and SEO optimizations.",
-//   },
+   {
+     image: Project3,
+     link: "/",
+     title: "Coming Soon",
+     description: "",
+ },
 ];
 
 export default function Projects({ items = SAMPLE_ITEMS }) {
