@@ -189,7 +189,7 @@ export default function Footer() {
             <address className="not-italic text-sm text-slate-300 space-y-3">
               <div>Seminary Hills, Nagpur</div>
               <div> <p  className="hover:text-white">📞 +91 86057 74802</p></div>
-              <div>✉️ <a href="mailto:jaipatel0903@gmail.com" className="hover:text-white">jaipatel0903@gmail.com</a></div>
+              <div>✉️ <a href="mailto:sellestialdevs@gmail.com" className="hover:text-white">sellestialdevs@gmail.com</a></div>
             </address>
 
             <form className="mt-4" onSubmit={onSubmit}>

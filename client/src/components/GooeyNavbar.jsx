@@ -223,7 +223,7 @@ const GooeyNavbar = ({ links = [] }) => {
         <div className="relative flex items-center gap-3">
           <div className="font-bold text-lg text-white select-none">⚡Sellestial DEVs</div>
 
-          <div className="absolute top-full left-1/2 -translate-x-1/2 pointer-events-none">
+          <div className="absolute top-full left-1/4 -translate-x-1/2 pointer-events-none hidden md:block">
             <Lanyard />
           </div>
         </div>
