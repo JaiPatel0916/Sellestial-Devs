@@ -1,26 +1,22 @@
 // src/components/Footer.jsx
 import React, { useEffect, useRef, useState } from "react";
 
-/**
- * Footer.jsx
- * - Tailwind-only styling (consistent with: linear-gradient(180deg,#05060A 0%, #0B1220 100%))
- * - IntersectionObserver reveal (lightweight, respects prefers-reduced-motion)
- * - Newsletter form with honeypot and client-side validation
- * - JSON-LD Organization + ContactPoint for SEO
- * - Back-to-top button (uses Lenis if present)
- */
 
 const SOCIALS = [
-  { name: "facebook", href: "https://facebook.com", svg: (props) => (
-    <svg {...props} viewBox="0 0 24 24" fill="none" aria-hidden><path d="M18 2h-3a4 4 0 00-4 4v3H8v3h3v7h3v-7h2.5l.5-3H14V6a1 1 0 011-1h3V2z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  ) },
-  { name: "twitter", href: "https://twitter.com", svg: (props) => (
-    <svg {...props} viewBox="0 0 24 24" fill="none" aria-hidden><path d="M23 3s-1 2-3 3c-2 .9-4 .5-5 0-1 .8-2 1-3 1 0 0-1 4-6 4v1c0 4 3 7 8 7 5 0 9-4 9-9v-1c1-0.5 3-1.5 4-3 0 0-1 1-2 1z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-  ) },
-  { name: "instagram", href: "https://instagram.com", svg: (props) => (
+
+
+  // { name: "facebook", href: "https://facebook.com", svg: (props) => (
+  //   <svg {...props} viewBox="0 0 24 24" fill="none" aria-hidden><path d="M18 2h-3a4 4 0 00-4 4v3H8v3h3v7h3v-7h2.5l.5-3H14V6a1 1 0 011-1h3V2z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  // ) },
+
+  // { name: "twitter", href: "https://twitter.com", svg: (props) => (
+  //   <svg {...props} viewBox="0 0 24 24" fill="none" aria-hidden><path d="M23 3s-1 2-3 3c-2 .9-4 .5-5 0-1 .8-2 1-3 1 0 0-1 4-6 4v1c0 4 3 7 8 7 5 0 9-4 9-9v-1c1-0.5 3-1.5 4-3 0 0-1 1-2 1z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  // ) },
+
+  { name: "instagram", href: "https://www.instagram.com/sellestial_devs?igsh=MWdrZGFxcGVic3lwcw==", svg: (props) => (
     <svg {...props} viewBox="0 0 24 24" fill="none" aria-hidden><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.2"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37zM17.5 6.5h.01" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
   ) },
-  { name: "linkedin", href: "https://linkedin.com", svg: (props) => (
+  { name: "linkedin", href: "/", svg: (props) => (
     <svg {...props} viewBox="0 0 24 24" fill="none" aria-hidden><path d="M16 8a6 6 0 016 6v6h-4v-6a2 2 0 00-4 0v6h-4v-12h4v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
   ) },
 ];
