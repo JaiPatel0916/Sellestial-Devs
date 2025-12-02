@@ -2,6 +2,8 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useContactModal } from "../context/ContactModalContext";
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -163,6 +165,9 @@ export default function Pricing() {
     }),
   };
 
+  const { openContactModal } = useContactModal();
+
+
   return (
     <section
       ref={rootRef}
@@ -212,9 +217,9 @@ export default function Pricing() {
                 style={
                   isHighlight
                     ? {
-                        boxShadow:
-                          "0 18px 50px rgba(124,59,255,0.18), 0 8px 28px rgba(2,8,23,0.6)",
-                      }
+                      boxShadow:
+                        "0 18px 50px rgba(124,59,255,0.18), 0 8px 28px rgba(2,8,23,0.6)",
+                    }
                     : undefined
                 }
               >
@@ -315,31 +320,18 @@ export default function Pricing() {
                 {/* CTA */}
                 <div className="mt-auto">
                   <button
-                    className={[
-                      "w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md text-white font-semibold",
-                      "transform-gpu transition-transform duration-200 cursor-target",
-                      isHighlight
-                        ? "bg-gradient-to-r from-[#7C3BFF] to-[#ff6bcb]"
-                        : "bg-gradient-to-r from-[#0B3D91] to-[#1E90FF]",
-                      "shadow-[0_10px_30px_rgba(11,61,145,0.12)] hover:scale-[1.02]",
-                      "focus:ring-2 focus:ring-offset-2 focus:ring-[rgba(11,61,145,0.12)]",
-                    ].join(" ")}
-                    onClick={() => {
-                      const contactEl = document.querySelector("#contact");
-                      if (contactEl && window.__lenisScrollTo) {
-                        window.__lenisScrollTo(contactEl, { duration: 0.9 });
-                      } else if (contactEl) {
-                        contactEl.scrollIntoView({ behavior: "smooth" });
-                      } else {
-                        console.info(
-                          "Contact anchor not found - replace CTA handler if needed."
-                        );
-                      }
-                    }}
+                    onClick={() => openContactModal({
+                      planTitle: plan.title,
+                      price: plan.price ? formatRupee(plan.price) : "Quote",
+                      prefillEmail: localStorage.getItem("sellestials_email") || ""
+                    })}
+                    type="button"
+                    className={`cursor-target w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md text-white font-semibold transform-gpu transition-transform duration-200 ${isHighlight ? "bg-gradient-to-r from-[#7C3BFF] to-[#ff6bcb]" : "bg-gradient-to-r from-[#0B3D91] to-[#1E90FF]"} shadow-[0_10px_30px_rgba(11,61,145,0.12)] hover:-translate-y-1 focus:ring-2 focus:ring-offset-2 focus:ring-[rgba(11,61,145,0.12)]`}
                     aria-label={`Choose ${plan.title}`}
                   >
                     {plan.ctaLabel}
                   </button>
+
                 </div>
               </article>
             );
