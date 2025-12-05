@@ -106,15 +106,12 @@ const GooeyNavbar = ({ links = [] }) => {
     const isHomeHash = href.startsWith("/#");
 
     // Case 1: Already on "/" and clicking "#section"
-    if (isHash && location.pathname === "/") {
-      const target = href;
-      if (window.__lenisScrollTo) {
-        window.__lenisScrollTo(target, { duration: 1 });
-      } else {
-        document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
-      }
-      return;
-    }
+    if (isHash && location.pathname !== "/") {
+  // navigate to home and pass the target anchor via state
+  navigate("/", { state: { scrollTo: href } });
+  return;
+}
+
 
     // Case 2: Clicking "/#section" while NOT on "/"
     if (isHash && location.pathname !== "/") {
