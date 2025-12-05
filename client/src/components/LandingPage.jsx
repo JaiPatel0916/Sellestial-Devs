@@ -83,12 +83,12 @@ const LandingPage = () => {
             Get a Quote
           </a>
           <a
-            href="tel:+1234567890"
+            href="#pricing"
             className="cursor-target px-8 py-3 rounded-full border border-gray-500 
                        text-gray-400 font-semibold hover:bg-white/10 hover:scale-102 transition duration-200"
-            aria-label="Call Now"
+            aria-label="Get Price"
           >
-            Call Now
+            Get Price
           </a>
         </motion.div>
 

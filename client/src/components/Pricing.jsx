@@ -12,7 +12,7 @@ const PLANS = [
   {
     id: "single",
     title: "Single-Page Site",
-    price: 10000,
+    price: 9999,
     short: "Landing / Brochure site",
     features: [
       "Single high-converting landing page",
@@ -29,7 +29,7 @@ const PLANS = [
   {
     id: "basic",
     title: "Plan 1 - Basic",
-    price: 15000,
+    price: 14999,
     short: "Small business website",
     features: [
       "Up to 5 fully responsive pages",
@@ -44,7 +44,7 @@ const PLANS = [
   {
     id: "pro",
     title: "Plan 2 - Professional",
-    price: 35000,
+    price: 34999,
     short: "Growing businesses",
     features: [
       "Everything in Basic plan",
@@ -61,7 +61,7 @@ const PLANS = [
   {
     id: "enterprise",
     title: "Plan 3 - Enterprise",
-    price: 50000,
+    price: 49999,
     short: "Large scale solutions",
     features: [
       "Everything in Professional plan",
@@ -153,7 +153,7 @@ export default function Pricing() {
         offer.priceCurrency = "INR";
       }
       // promotionalOffer only for plans with free SEO (>= 15000)
-      if (p.price >= 15000) {
+      if (p.price >= 14999) {
         offer.promotionalOffer = {
           "@type": "Offer",
           name: "Free SEO Included",

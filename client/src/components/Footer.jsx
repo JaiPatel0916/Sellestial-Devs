@@ -99,7 +99,7 @@ export default function Footer() {
   const scrollToTop = () => {
     const topEl = document.scrollingElement || document.documentElement;
     if (typeof window !== "undefined" && window.__lenisScrollTo) {
-      window.__lenisScrollTo(0, { duration: 0.6 });
+      window.__lenisScrollTo(0, { duration: 1.6 });
     } else {
       topEl.scrollTo({ top: 0, behavior: "smooth" });
     }
