@@ -79,7 +79,7 @@ export default function ServiceModal({ open, onClose, service }) {
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-300 hover:text-white"
+          className="absolute top-4 right-4 md:text-3xl text-gray-300 hover:text-white"
           aria-label="Close dialog"
         >
           ✕
