@@ -42,7 +42,7 @@ const LandingPage = () => {
           className="text-lg md:text-2xl font-light tracking-widest uppercase text-gray-400 mb-4 transform-gpu"
           {...headingVars}
         >
-          Sellestials
+          Sellestials Devs
         </motion.h2>
 
         <motion.h1
