@@ -2,6 +2,8 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Lanyard from "./Lanyard";
+import BrandIcon from "./BrandIcon";
+
 
 const defaultColors = ["#FFD166", "#06B6D4", "#7C3BFF", "#FF6BCB", "#6EE7B7"];
 
@@ -107,10 +109,10 @@ const GooeyNavbar = ({ links = [] }) => {
 
     // Case 1: Already on "/" and clicking "#section"
     if (isHash && location.pathname !== "/") {
-  // navigate to home and pass the target anchor via state
-  navigate("/", { state: { scrollTo: href } });
-  return;
-}
+      // navigate to home and pass the target anchor via state
+      navigate("/", { state: { scrollTo: href } });
+      return;
+    }
 
 
     // Case 2: Clicking "/#section" while NOT on "/"
@@ -176,36 +178,71 @@ const GooeyNavbar = ({ links = [] }) => {
       `}</style>
 
       <nav className="relative z-10 flex gap-10 items-center justify-between rounded-full px-6 py-3 shadow-lg bg-black/40 backdrop-blur-md border border-white/5">
-        {/* Brand */}
-        <div className="relative flex items-center gap-3">
-          <div className="font-bold text-lg text-white">⚡Sellestial DEVs</div>
-          <div className="absolute top-full left-1/4 -translate-x-1/2 pointer-events-none hidden md:block">
-            <Lanyard />
-          </div>
-        </div>
-
-        {/* DESKTOP NAV */}
-        <ul ref={containerRef} className="hidden md:flex gap-8 text-white font-medium relative">
-          {displayedLinks.map((link, index) => (
-            <li
-              key={index}
-              className={`cursor-pointer ${activeIndex === index ? "text-yellow-300 font-semibold" : "text-white/90 hover:text-white"}`}
-              onClick={handleNavClick(index, link.href)}
-            >
-              <a href={link.href}>{link.label}</a>
-            </li>
-          ))}
-          <span
-            ref={indicatorRef}
-            className="absolute -bottom-1 h-[3px] bg-yellow-400 rounded-full transition-all duration-500"
+  {/* Brand */}
+  <div className="relative flex items-center gap-3">
+    <a
+      href="/"
+      aria-label="Sellestial Devs Home"
+      className="group flex items-center gap-3 select-none"
+    >
+      {/* Logo container */}
+      <div className="h-9 w-14 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#7C3BFF]/60 via-[#06B6D4]/50 to-[#4ADE80]/50 p-[1.5px] transition-transform duration-300 group-hover:scale-105">
+        <div className="h-full w-full rounded-lg bg-black/90 flex items-center justify-center">
+          <BrandIcon
+            className="
+              h-6 w-auto
+              text-white
+              transition-all duration-300
+              group-hover:text-[#7C3BFF]
+              drop-shadow-[0_0_10px_rgba(124,59,255,0.55)]
+            "
           />
-        </ul>
+        </div>
+      </div>
 
-        {/* MOBILE */}
-        <button className="md:hidden text-white bg-white/5 px-3 py-2 rounded-md" onClick={() => setMenuOpen((s) => !s)}>
-          {menuOpen ? "✕" : "☰"}
-        </button>
-      </nav>
+      {/* Text brand (desktop only) */}
+      <span className="hidden md:block font-extrabold tracking-wide text-white leading-none">
+        Sellestial
+        <span className="text-[#7C3BFF] ml-1">Devs</span>
+      </span>
+    </a>
+
+    {/* Lanyard */}
+    <div className="absolute top-2 left-1/4 -translate-x-1/2 pointer-events-none hidden md:block">
+      <Lanyard />
+    </div>
+  </div>
+
+  {/* DESKTOP NAV */}
+  <ul ref={containerRef} className="hidden md:flex gap-8 text-white font-medium relative">
+    {displayedLinks.map((link, index) => (
+      <li
+        key={index}
+        className={`cursor-pointer ${
+          activeIndex === index
+            ? "text-yellow-300 font-semibold"
+            : "text-white/90 hover:text-white"
+        }`}
+        onClick={handleNavClick(index, link.href)}
+      >
+        <a href={link.href}>{link.label}</a>
+      </li>
+    ))}
+    <span
+      ref={indicatorRef}
+      className="absolute -bottom-1 h-[3px] bg-yellow-400 rounded-full transition-all duration-500"
+    />
+  </ul>
+
+  {/* MOBILE */}
+  <button
+    className="md:hidden text-white bg-white/5 px-3 py-2 rounded-md"
+    onClick={() => setMenuOpen((s) => !s)}
+  >
+    {menuOpen ? "✕" : "☰"}
+  </button>
+</nav>
+
 
       {/* Particle Layer */}
       <div className="gs-effect" ref={particleLayerRef} />
