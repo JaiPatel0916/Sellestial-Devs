@@ -236,7 +236,7 @@ export default function App() {
             wordDurationMs={5200}
             settleRatioThreshold={0.9}
             settleDistanceThreshold={3.2}
-            settleSpeedThreshold={0.9}
+            settleSpeedThreshold={0.55}
             maxSettleWaitMs={800}
             showInstructions={false}
             onComplete={handlePreloaderComplete}

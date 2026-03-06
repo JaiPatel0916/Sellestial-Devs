@@ -182,7 +182,7 @@ export function ParticleTextEffect({
   fullscreen = false,
   drawAsPoints = true,
   pixelSteps = 6,
-  wordDurationMs = 4000,
+  wordDurationMs = 5200,
   settleRatioThreshold = 0.84,
   settleDistanceThreshold = 2.8,
   settleSpeedThreshold = 0.38,
