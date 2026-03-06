@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import About from "./components/About";
@@ -10,6 +10,7 @@ import LandingPage from "./components/LandingPage";
 import Pricing from "./components/Pricing";
 import Projects from "./components/Projects";
 import Services from "./components/Services";
+import { ParticleTextEffect } from "@/components/ui/particle-text-effect";
 import { ContactModalProvider } from "./context/ContactModalContext";
 import useLenis from "./utils/useLenis";
 import useParallax from "./utils/useParallax";
@@ -160,6 +161,9 @@ function AppRoutes() {
 
 export default function App() {
   useLenis({ duration: 1.05, anchorDuration: 0.85 });
+  const [isPreloaderVisible, setIsPreloaderVisible] = useState(true);
+  const [isPreloaderFading, setIsPreloaderFading] = useState(false);
+  const preloaderTimeoutRef = useRef();
 
   const navLinks = useMemo(
     () => [
@@ -172,6 +176,39 @@ export default function App() {
     ],
     []
   );
+
+  const handlePreloaderComplete = useCallback(() => {
+    if (preloaderTimeoutRef.current) {
+      return;
+    }
+
+    setIsPreloaderFading(true);
+    preloaderTimeoutRef.current = window.setTimeout(() => {
+      setIsPreloaderVisible(false);
+      preloaderTimeoutRef.current = undefined;
+    }, 450);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (preloaderTimeoutRef.current) {
+        window.clearTimeout(preloaderTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isPreloaderVisible) {
+      return undefined;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isPreloaderVisible]);
 
   return (
     <Router>
@@ -190,6 +227,24 @@ export default function App() {
           <Footer />
           <ContactModal />
         </div>
+
+        {isPreloaderVisible ? (
+          <ParticleTextEffect
+            words={["SellestialDevs", "Welcomes You"]}
+            fullscreen
+            loopWords={false}
+            wordDurationMs={5200}
+            settleRatioThreshold={0.9}
+            settleDistanceThreshold={3.2}
+            settleSpeedThreshold={0.9}
+            maxSettleWaitMs={800}
+            showInstructions={false}
+            onComplete={handlePreloaderComplete}
+            className={`fixed inset-0 z-[4000] transition-opacity duration-700 ${
+              isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
+            }`}
+          />
+        ) : null}
       </ContactModalProvider>
     </Router>
   );
