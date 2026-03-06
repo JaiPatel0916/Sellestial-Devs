@@ -7,7 +7,6 @@ export default function BrandIcon({ className = "" }) {
       role="img"
       className={className}
     >
-      {/* Orbit accent (subtle, premium) */}
       <ellipse
         cx="58"
         cy="24"
@@ -20,37 +19,34 @@ export default function BrandIcon({ className = "" }) {
         transform="rotate(-10 58 24)"
       />
 
-      {/* S */}
       <text
         x="24"
         y="38"
         fontSize="44"
         fontWeight="900"
-        fontFamily="Inter, system-ui, -apple-system, sans-serif"
+        fontFamily="Trebuchet MS, Avenir Next, Segoe UI, sans-serif"
         fill="currentColor"
       >
         S
       </text>
 
-      {/* D */}
       <text
         x="48"
         y="38"
         fontSize="44"
         fontWeight="900"
-        fontFamily="Inter, system-ui, -apple-system, sans-serif"
+        fontFamily="Trebuchet MS, Avenir Next, Segoe UI, sans-serif"
         fill="currentColor"
       >
         D
       </text>
 
-      {/* s (brand suffix) */}
       <text
         x="80"
         y="40"
         fontSize="30"
         fontWeight="700"
-        fontFamily="Inter, system-ui, -apple-system, sans-serif"
+        fontFamily="Trebuchet MS, Avenir Next, Segoe UI, sans-serif"
         fill="currentColor"
         opacity="0.9"
       >

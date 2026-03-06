@@ -1,172 +1,123 @@
-// src/components/Services.jsx
-import React, { useRef, useEffect, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import ServiceModal from "./ServiceModal";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const IconWeb = () => ( /* same SVGs as before */ <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>);
-const IconApp = () => (/* ... */ <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>);
-const IconHosting = () => (/* ... */ <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M3 12h18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>);
-const IconDesign = () => (/* ... */ <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M3 21l7-4 7 4 4-10-11-7L3 21z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>);
-const IconSeo = () => (/* ... */ <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M3 12h18M12 3v18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>);
-const IconSupport = () => (/* ... */ <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M12 2v4M8 6h8M6 10v6a6 6 0 0012 0v-6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>);
-
-const SERVICES = [
+const services = [
   {
-    id: "web-dev",
+    id: "web-presence",
     title: "Website Development",
-    subtitle: "Modern responsive websites",
-    Icon: IconWeb,
+    subtitle: "Fast, scalable, conversion-ready websites.",
+    icon: "WD",
     longDescription:
-      "We build fast, responsive websites optimized for conversion and accessibility. Our development process includes performance budgets, accessibility checks, and SEO basics out of the box.",
-    bullets: ["Responsive layouts", "Performance optimization", "Accessibility (WCAG basics)"],
-  },
-  {
-    id: "web-app",
-    title: "Custom Web Applications",
-    subtitle: "Tailored web solutions",
-    Icon: IconApp,
-    longDescription:
-      "Custom web apps built with maintainability and scalability in mind. We use modern frameworks, CI/CD and containerized deployments for robust production systems.",
-    bullets: ["API design", "Authentication & security", "Scalable architecture"],
-  },
-  {
-    id: "hosting",
-    title: "Domain & Hosting Setup",
-    subtitle: "Reliable hosting & deployments",
-    Icon: IconHosting,
-    longDescription:
-      "We configure hosting, DNS, SSL, and deployment pipelines. We optimize for uptime and fast global performance using CDNs and best practices.",
-    bullets: ["DNS & SSL", "CI/CD setup", "Monitoring & alerts"],
+      "We build performant websites with clear structure, reusable components, and modern deployment workflows. Your team gets a maintainable codebase, not a fragile prototype.",
+    bullets: [
+      "Component-based architecture",
+      "Core Web Vitals optimization",
+      "Analytics and conversion tracking",
+    ],
   },
   {
     id: "uiux",
     title: "UI/UX Design",
-    subtitle: "Beautiful user experiences",
-    Icon: IconDesign,
+    subtitle: "Visual systems that guide users to action.",
+    icon: "UX",
     longDescription:
-      "Human-centered design, interactive prototypes, and design systems that scale across products to maintain visual consistency and strong usability.",
-    bullets: ["User research", "Prototyping", "Design systems"],
+      "Our design process combines user intent mapping, hierarchy, and motion principles. Every layout decision is tied to clarity and business goals.",
+    bullets: ["Design systems", "Responsive prototypes", "Usability-first flows"],
   },
   {
     id: "seo",
-    title: "SEO Optimization",
-    subtitle: "Improve search rankings",
-    Icon: IconSeo,
+    title: "Technical SEO",
+    subtitle: "Search visibility engineered into the build.",
+    icon: "SEO",
     longDescription:
-      "Technical SEO, on-page optimization, and site structure consulting to improve organic visibility and long-term traffic.",
-    bullets: ["Technical audits", "Content strategy", "Structured data"],
+      "We implement metadata, schema, crawlable architecture, canonical strategy, and loading performance so search engines can understand and trust your site.",
+    bullets: ["Schema and metadata", "Indexing readiness", "Content architecture advice"],
   },
   {
-    id: "support",
-    title: "Maintenance & Support",
-    subtitle: "24/7 ongoing support",
-    Icon: IconSupport,
+    id: "growth",
+    title: "Growth Enhancements",
+    subtitle: "Landing funnels, experiments, and CRO.",
+    icon: "GR",
     longDescription:
-      "We offer ongoing site maintenance, security patching, backups, and monitoring so your site stays healthy and up-to-date.",
-    bullets: ["Backups & recovery", "Security updates", "Monitoring"],
+      "After launch we improve conversion paths through focused experiments, page speed tuning, and funnel fixes.",
+    bullets: ["Landing page optimization", "A/B test support", "Lead quality improvements"],
+  },
+  {
+    id: "maintenance",
+    title: "Maintenance and Support",
+    subtitle: "Ongoing reliability and safe change velocity.",
+    icon: "MS",
+    longDescription:
+      "We provide release support, security updates, backups, and operational monitoring so your team can move fast with lower risk.",
+    bullets: ["Routine updates", "Security patching", "Priority support options"],
+  },
+  {
+    id: "hosting",
+    title: "Deployment and Hosting",
+    subtitle: "Stable infra with modern deployment pipelines.",
+    icon: "DH",
+    longDescription:
+      "From DNS and SSL to CI/CD and CDN setup, we prepare production infrastructure for reliability and speed.",
+    bullets: ["Domain + SSL", "Automated deployment", "Monitoring basics"],
   },
 ];
 
 export default function Services() {
-  const rootRef = useRef(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedService, setSelectedService] = useState(null);
-
-  useEffect(() => {
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    const ctx = gsap.context(() => {
-      const cards = rootRef.current.querySelectorAll(".service-card");
-      gsap.set(cards, { transformOrigin: "50% 60%" });
-      gsap.fromTo(
-        cards,
-        { y: 20, opacity: 0, scale: 0.995 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          stagger: 0.12,
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-      cards.forEach((card) => {
-        const tl = gsap.timeline({ paused: true });
-        tl.to(card, { y: -8, scale: 1.02, boxShadow: "0 18px 40px rgba(2,8,23,0.55)", duration: 0.34, ease: "power2.out" });
-        card.addEventListener("mouseenter", () => tl.play());
-        card.addEventListener("mouseleave", () => tl.reverse());
-        card.addEventListener("focus", () => tl.play());
-        card.addEventListener("blur", () => tl.reverse());
-      });
-    }, rootRef);
-    return () => ctx.revert();
-  }, []);
-
-  const openModal = (service) => {
-    setSelectedService(service);
-    setModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setModalOpen(false);
-    setSelectedService(null);
-  };
+  const reduceMotion = useReducedMotion();
+  const [selected, setSelected] = useState(null);
 
   return (
-    <section ref={rootRef} id="services" aria-labelledby="services-heading" className="relative py-16 px-6 md:px-12 lg:px-24">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-8">
-          <h2 id="services-heading" className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
-            Our Services
-          </h2>
-          <p className="mt-3 text-gray-300 max-w-3xl mx-auto">Comprehensive web solutions to elevate your digital presence</p>
-        </div>
+    <section id="services" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+      <div className="parallax-layer absolute left-8 top-16 h-52 w-52 rounded-full bg-cyan-300/12 blur-3xl" data-parallax="0.08" aria-hidden />
 
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" role="list" aria-label="Services offered">
-          {SERVICES.map((s) => (
-            <li key={s.id} className="service-card list-none">
-              <article
-                tabIndex={0}
-                aria-labelledby={`${s.id}-title`}
-                className="group cursor-target h-full flex flex-col p-6 rounded-2xl bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))] border border-[rgba(255,255,255,0.04)] shadow-[0_6px_20px_rgba(2,8,23,0.45)] focus:outline-none"
-                style={{ willChange: "transform, box-shadow" }}
-              >
-                <div className="flex-0 flex items-center justify-center w-14 h-14 rounded-lg mb-4" style={{ background: "linear-gradient(180deg, rgba(11,61,145,0.12), rgba(11,61,145,0.06))", color: "#91B4FF" }} aria-hidden="true">
-                  <s.Icon />
+      <div className="relative mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6 }}
+          className="mb-10 max-w-3xl"
+        >
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">Services</p>
+          <h2 className="section-title">End-to-end website services from concept to growth.</h2>
+          <p className="section-copy mt-4">
+            Pick a complete package or combine services based on your stage. We keep execution quality high and communication simple.
+          </p>
+        </motion.div>
+
+        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Sellestial Devs services">
+          {services.map((service, index) => (
+            <motion.li
+              key={service.id}
+              initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5, delay: index * 0.07 }}
+              className="list-none"
+            >
+              <article className="surface-card flex h-full flex-col p-6">
+                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-200/30 bg-cyan-300/12 text-xs font-bold text-cyan-100">
+                  {service.icon}
                 </div>
 
-                <div className="flex-1">
-                  <h3 id={`${s.id}-title`} className="text-lg font-semibold text-white mb-2">
-                    {s.title}
-                  </h3>
-                  <p className="text-sm text-gray-300">{s.subtitle}</p>
-                </div>
+                <h3 className="text-xl font-semibold text-white">{service.title}</h3>
+                <p className="mt-3 flex-1 text-sm leading-7 text-slate-300">{service.subtitle}</p>
 
-                <div className="mt-auto pt-4">
-                  <button
-                    className="inline-flex items-center gap-2 text-sm font-medium text-white/90 px-3 py-2 rounded-md bg-[linear-gradient(90deg,#0B3D91,#7C3BFF)] hover:scale-102 transform-gpu transition-transform duration-200 shadow-[0_6px_18px_rgba(11,61,145,0.12)] focus:ring-2 focus:ring-offset-2 focus:ring-[rgba(11,61,145,0.14)]"
-                    onClick={() => openModal(s)}
-                    aria-label={`Learn more about ${s.title}`}
-                  >
-                    Learn more →
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelected(service)}
+                  className="mt-6 inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                  Learn more
+                </button>
               </article>
-            </li>
+            </motion.li>
           ))}
         </ul>
       </div>
 
-      {/* Modal */}
-      <ServiceModal open={modalOpen} onClose={closeModal} service={selectedService} />
+      <ServiceModal open={Boolean(selected)} service={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }

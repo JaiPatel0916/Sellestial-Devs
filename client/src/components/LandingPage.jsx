@@ -1,111 +1,143 @@
-// src/components/LandingPage.jsx  (replace or modify your file)
-import React from "react";
-import LightRays from "./LightRays";
-import RapierGate from "./RapierGate";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
-const LandingPage = () => {
+const metrics = [
+  { label: "Avg Lighthouse", value: "95+" },
+  { label: "Delivery Window", value: "2-6 weeks" },
+  { label: "Post Launch", value: "Dedicated Support" },
+];
+
+export default function LandingPage() {
+  const rootRef = useRef(null);
   const reduceMotion = useReducedMotion();
 
-  const headingVars = {
-    initial: { opacity: 0, y: reduceMotion ? 0 : 40 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.9, ease: "easeOut" },
-  };
+  const { scrollYProgress } = useScroll({
+    target: rootRef,
+    offset: ["start start", "end start"],
+  });
+
+  const backLayerY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -120]);
+  const midLayerY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -70]);
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-black">
-      {/* Galaxy background — ensure it's pointer-events-none and behind everything */}
-      <div style={{ width: "100%", height: 700, position: "absolute", top: 0, left: 0, zIndex: 0 }} className="pointer-events-none">
-        <RapierGate fallback={<div style={{ height: 700 }} />}>
-          <LightRays
-            raysOrigin="top-center"
-            raysColor="#fbfbfbff"
-            raysSpeed={1.5}
-            lightSpread={0.8}
-            rayLength={5.5}
-            followMouse={true}
-            mouseInfluence={0.5}
-            noiseAmount={0.1}
-            distortion={0.05}
-            className="custom-rays"
-          />
-        </RapierGate>
+    <section
+      ref={rootRef}
+      id="home"
+      aria-labelledby="hero-heading"
+      className="hero-noise relative flex min-h-screen items-center overflow-hidden px-6 pb-16 pt-40 md:px-12 lg:px-24"
+    >
+      <motion.div
+        className="parallax-layer glow-ring absolute -left-24 top-28 h-80 w-80 rounded-full bg-cyan-300/30"
+        style={{ y: backLayerY }}
+        data-parallax="0.14"
+        aria-hidden
+      />
+      <motion.div
+        className="parallax-layer glow-ring absolute -right-20 top-44 h-72 w-72 rounded-full bg-emerald-300/30"
+        style={{ y: midLayerY }}
+        data-parallax="0.1"
+        aria-hidden
+      />
+      <div className="grid-fade absolute inset-0 opacity-35" aria-hidden />
+
+      <div className="relative mx-auto grid w-full max-w-7xl gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+        <div>
+          <motion.p
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55 }}
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-200/30 bg-cyan-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-100"
+          >
+            High Impact Websites
+          </motion.p>
+
+          <motion.h1
+            id="hero-heading"
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.1 }}
+            className="max-w-4xl text-4xl font-black leading-[1.02] text-white md:text-6xl lg:text-7xl"
+          >
+            Build a brand site that feels cinematic and still loads fast.
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="mt-6 max-w-2xl text-base leading-7 text-slate-200 md:text-lg"
+          >
+            We design and develop conversion-focused websites with premium motion, advanced parallax,
+            and technical SEO from day one.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3 }}
+            className="mt-9 flex flex-wrap items-center gap-4"
+          >
+            <a
+              href="#contact"
+              className="rounded-xl bg-gradient-to-r from-cyan-300 to-emerald-300 px-6 py-3 text-sm font-bold uppercase tracking-[0.12em] text-slate-900 shadow-[0_15px_35px_rgba(56,224,191,0.25)] transition hover:-translate-y-0.5"
+            >
+              Book Free Call
+            </a>
+            <a
+              href="#portfolio"
+              className="rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-white/10"
+            >
+              View Work
+            </a>
+          </motion.div>
+        </div>
+
+        <motion.aside
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.22 }}
+          className="surface-card relative overflow-hidden p-6 md:p-8"
+          data-parallax="0.08"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-300/15 via-transparent to-emerald-300/10" aria-hidden />
+          <div className="relative">
+            <h2 className="text-xl font-semibold text-white">What you get</h2>
+            <ul className="mt-4 space-y-3 text-sm text-slate-200">
+              <li className="flex gap-2">
+                <span aria-hidden>01</span>
+                <span>Intentional visual system, no template feel.</span>
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden>02</span>
+                <span>Advanced motion with reduced-motion fallback.</span>
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden>03</span>
+                <span>Performance budgets and clean, maintainable code.</span>
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden>04</span>
+                <span>SEO-ready metadata, schema, and crawl structure.</span>
+              </li>
+            </ul>
+          </div>
+        </motion.aside>
       </div>
 
-      {/* Hero Section must sit on top */}
-      <main
-        className="relative w-full h-full flex flex-col items-center justify-center text-white text-center px-6 z-10"
-        aria-labelledby="hero-heading"
-      >
-        <motion.h2
-          className="text-lg md:text-2xl font-light tracking-widest uppercase text-gray-400 mb-4 transform-gpu"
-          {...headingVars}
-        >
-          Sellestials Devs
-        </motion.h2>
-
-        <motion.h1
-          id="hero-heading"
-          className="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-tight drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)] transform-gpu"
-          initial={{ opacity: 0, y: reduceMotion ? 0 : 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.15 }}
-        >
-          We Build{" "}
-          <span className="text-blue-400 font-semibold">
-            Modern & Scalable
-          </span>{" "}
-          Websites
-        </motion.h1>
-
-        <motion.p
-          className="mt-6 text-base md:text-lg text-gray-400 max-w-2xl"
-          initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.8 }}
-        >
-          UI/UX Design, Web Development, SEO – All in one place.
-        </motion.p>
-
-        <motion.div
-          className="mt-10 flex flex-wrap gap-6 justify-center"
-          initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.65, duration: 0.8 }}
-        >
-          <a
-            href="#contact"
-            className="cursor-target px-8 py-3 rounded-full bg-blue-600 
-           text-white font-semibold shadow-xl hover:scale-105 transition-transform duration-200 ease-out"
-            aria-label="Get a Quote"
-          >
-            Get a Quote
-          </a>
-          <a
-            href="#pricing"
-            className="cursor-target px-8 py-3 rounded-full border border-gray-500 
-                       text-gray-400 font-semibold hover:bg-white/10 hover:scale-102 transition duration-200"
-            aria-label="Get Price"
-          >
-            Get Price
-          </a>
-        </motion.div>
-
-        <motion.div
-          className="absolute bottom-12 flex flex-col items-center text-gray-500"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.7 }}
-        >
-          <motion.span animate={reduceMotion ? {} : { y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
-            ↓
-          </motion.span>
-          <p className="text-xs mt-2">Scroll</p>
-        </motion.div>
-      </main>
-    </div>
+      <div className="pointer-events-none absolute bottom-8 left-0 right-0 px-6 md:px-12 lg:px-24" aria-hidden>
+        <div className="mx-auto grid max-w-7xl gap-3 sm:grid-cols-3">
+          {metrics.map((item, index) => (
+            <div
+              key={item.label}
+              className="floating-chip rounded-lg border border-white/10 bg-slate-950/55 px-4 py-3 backdrop-blur"
+              style={{ animationDelay: `${index * 0.7}s` }}
+            >
+              <p className="text-lg font-bold text-white">{item.value}</p>
+              <p className="text-xs uppercase tracking-[0.15em] text-slate-300">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
-};
-
-export default LandingPage;
+}

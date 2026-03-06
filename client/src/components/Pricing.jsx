@@ -1,349 +1,167 @@
-// src/components/Pricing.jsx
-import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion, useReducedMotion } from "framer-motion";
+import { useMemo } from "react";
 import { useContactModal } from "../context/ContactModalContext";
 
-
-gsap.registerPlugin(ScrollTrigger);
-
-
-const PLANS = [
+const plans = [
   {
-    id: "single",
-    title: "Single-Page Site",
-    price: 9999,
-    short: "Landing / Brochure site",
-    features: [
-      "Single high-converting landing page",
-      "Responsive layout for mobile & desktop",
-      "Contact / enquiry form integration",
-      "Basic on-page SEO (title, meta, OG tags)",
-      "Google Analytics & basic event tracking",
-      "Favicon, sitemap.xml & robots.txt",
-      "Deployment help to your hosting",
-      "1 week post-launch support",
-    ],
-    ctaLabel: "Get Started",
-  },
-  {
-    id: "basic",
-    title: "Plan 1 - Basic",
+    id: "launch",
+    title: "Launch",
     price: 14999,
-    short: "Small business website",
+    summary: "For one-page or compact business websites",
     features: [
-      "Up to 5 fully responsive pages",
-      "Home, About, Services, Contact, Blog/Extra",
-      "Lead forms with email notifications",
-      "Basic SEO setup & search-friendly URLs",
-      "Performance optimisation for core pages",
-      "1 month post-launch maintenance",
+      "Up to 5 sections/pages",
+      "Responsive design",
+      "Lead form integration",
+      "Core SEO setup",
+      "Performance optimization",
     ],
-    ctaLabel: "Get Started",
   },
   {
-    id: "pro",
-    title: "Plan 2 - Professional",
+    id: "growth",
+    title: "Growth",
     price: 34999,
-    short: "Growing businesses",
-    features: [
-      "Everything in Basic plan",
-      "Up to 15 pages with blog or resources",
-      "Content Management System (CMS)",
-      "Advanced SEO optimisation & schema",
-      "Social media & analytics integration",
-      "E-commerce ready (product/catalog setup)",
-      "3 months priority support & updates",
-    ],
+    summary: "For growing businesses with content expansion",
     highlight: true,
-    ctaLabel: "Get Started",
+    features: [
+      "Everything in Launch",
+      "Up to 15 pages",
+      "CMS integration",
+      "Structured data and advanced SEO",
+      "3 months support",
+    ],
   },
   {
-    id: "enterprise",
-    title: "Plan 3 - Enterprise",
-    price: 49999,
-    short: "Large scale solutions",
+    id: "scale",
+    title: "Scale",
+    price: 54999,
+    summary: "For product-grade websites and custom flows",
     features: [
-      "Everything in Professional plan",
-      "Unlimited pages & custom layouts",
-      "Custom web application features",
-      "Secure auth, roles & permission logic",
-      "Database & third-party API integrations",
-      "Payment gateway & invoicing flows",
-      "6 months priority maintenance & SLAs",
+      "Everything in Growth",
+      "Custom app-like sections",
+      "Third-party integrations",
+      "Automation workflows",
+      "Priority support",
     ],
-    ctaLabel: "Get Started",
   },
   {
     id: "custom",
-    title: "Plan 4 - Custom",
-    price: 0,
-    short: "Full enterprise quote",
+    title: "Custom",
+    price: null,
+    summary: "For specialized enterprise requirements",
     features: [
-      "Discovery workshop & requirements mapping",
-      "Tailored architecture & tech stack",
-      "Complex integrations & automations",
-      "Dedicated project manager & weekly demos",
-      "Security, backups & monitoring setup",
-      "Training, documentation & ongoing SLA",
+      "Architecture and discovery workshops",
+      "Security and compliance guidance",
+      "Dedicated timeline planning",
+      "SLA based support",
     ],
-    ctaLabel: "Contact Us",
   },
 ];
 
-function formatRupee(value) {
-  if (!value) return "Quote";
-  return `₹${value.toLocaleString("en-IN")}`;
+function formatPrice(price) {
+  if (!price) {
+    return "Custom Quote";
+  }
+
+  return `INR ${price.toLocaleString("en-IN")}`;
 }
 
 export default function Pricing() {
-  const rootRef = useRef(null);
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced) return;
-    if (!rootRef.current) return;
-
-    const ctx = gsap.context(() => {
-      const cards = rootRef.current.querySelectorAll(".pricing-card");
-      gsap.set(cards, { transformOrigin: "50% 65%" });
-
-      gsap.fromTo(
-        cards,
-        { y: 30, opacity: 0, scale: 0.995 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.85,
-          ease: "power3.out",
-          stagger: 0.12,
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  // JSON-LD: OfferCatalog with promotionalOffer only for eligible plans
-  const catalog = {
-    "@context": "https://schema.org",
-    "@type": "OfferCatalog",
-    name: "Sellestial DEVs - Plans & Pricing",
-    itemListElement: PLANS.map((p) => {
-      const offer = {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: p.title,
-          description: p.features.join(" • "),
-        },
-      };
-      if (p.price && p.price > 0) {
-        offer.price = p.price.toString();
-        offer.priceCurrency = "INR";
-      }
-      // promotionalOffer only for plans with free SEO (>= 15000)
-      if (p.price >= 14999) {
-        offer.promotionalOffer = {
-          "@type": "Offer",
-          name: "Free SEO Included",
-          description:
-            "Complimentary SEO optimisation (on-page basics and initial technical checks) included with this plan.",
-        };
-      }
-      return offer;
-    }),
-  };
-
+  const reduceMotion = useReducedMotion();
   const { openContactModal } = useContactModal();
 
+  const catalogSchema = useMemo(
+    () => ({
+      "@context": "https://schema.org",
+      "@type": "OfferCatalog",
+      name: "Sellestial Devs pricing plans",
+      itemListElement: plans.map((plan) => ({
+        "@type": "Offer",
+        priceCurrency: "INR",
+        price: plan.price ? String(plan.price) : undefined,
+        itemOffered: {
+          "@type": "Service",
+          name: plan.title,
+          description: plan.features.join(" | "),
+        },
+      })),
+    }),
+    []
+  );
 
   return (
-    <section
-      ref={rootRef}
-      id="pricing"
-      aria-labelledby="pricing-heading"
-      className="relative py-16 px-6 md:px-12 lg:px-24"
-      style={{ background: "linear-gradient(180deg,#05060A 0%, #0B1220 100%)" }} // matches About section
-    >
-      {/* JSON-LD for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalog) }}
-      />
+    <section id="pricing" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogSchema) }} />
 
-      <div className="max-w-6xl mx-auto text-center mb-8">
-        <h2
-          id="pricing-heading"
-          className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight"
+      <div className="parallax-layer absolute right-0 top-24 h-56 w-56 rounded-full bg-amber-300/12 blur-3xl" data-parallax="0.1" aria-hidden />
+
+      <div className="relative mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6 }}
+          className="mb-10 max-w-3xl"
         >
-          Plans &amp; Pricing
-        </h2>
-        <p className="mt-3 text-gray-300 max-w-3xl mx-auto">
-          Choose a plan that fits your stage — from single-page launches to
-          full-scale platforms. Free SEO included on selected plans.
-        </p>
-      </div>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-amber-200">Pricing</p>
+          <h2 className="section-title">Simple plans with clear scope and upgrade path.</h2>
+          <p className="section-copy mt-4">
+            Final scope is confirmed before execution. Every plan includes performance checks and SEO-friendly implementation.
+          </p>
+        </motion.div>
 
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 items-start">
-          {PLANS.map((plan) => {
-            const eligibleForFreeSEO = plan.price >= 15000;
-            const isHighlight = !!plan.highlight;
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {plans.map((plan, index) => (
+            <motion.article
+              key={plan.id}
+              initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.55, delay: index * 0.08 }}
+              className={`surface-card flex h-full flex-col p-6 ${
+                plan.highlight ? "ring-1 ring-cyan-300/40" : ""
+              }`}
+            >
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <h3 className="text-xl font-semibold text-white">{plan.title}</h3>
+                {plan.highlight ? (
+                  <span className="rounded-full border border-cyan-200/40 bg-cyan-300/15 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-100">
+                    Popular
+                  </span>
+                ) : null}
+              </div>
 
-            return (
-              <article
-                key={plan.id}
-                className={[
-                  "pricing-card flex flex-col p-6 rounded-2xl border transform-gpu transition-all duration-300",
-                  "border-[rgba(255,255,255,0.04)]",
-                  "bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))]",
-                  "shadow-[0_12px_40px_rgba(2,8,23,0.5)]",
-                  "hover:-translate-y-2 hover:shadow-[0_18px_50px_rgba(2,8,23,0.7)]",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(11,61,145,0.25)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
-                ].join(" ")}
-                tabIndex={0}
-                aria-labelledby={`${plan.id}-title`}
-                style={
-                  isHighlight
-                    ? {
-                      boxShadow:
-                        "0 18px 50px rgba(124,59,255,0.18), 0 8px 28px rgba(2,8,23,0.6)",
-                    }
-                    : undefined
+              <p className="text-2xl font-black text-white">{formatPrice(plan.price)}</p>
+              <p className="mt-2 text-sm text-slate-300">{plan.summary}</p>
+
+              <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-200" aria-label={`${plan.title} plan features`}>
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2">
+                    <span aria-hidden>+</span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                onClick={() =>
+                  openContactModal({
+                    planTitle: plan.title,
+                    price: plan.price ? formatPrice(plan.price) : "Custom Quote",
+                    prefillEmail: localStorage.getItem("sellestials_email") || "",
+                  })
                 }
+                className="mt-6 rounded-lg bg-gradient-to-r from-cyan-300 to-emerald-300 px-4 py-3 text-sm font-bold uppercase tracking-[0.1em] text-slate-900 transition hover:-translate-y-0.5"
               >
-                {/* top row: label + badges */}
-                <div className="flex items-start justify-between">
-                  <div className="text-sm text-gray-300">{plan.short}</div>
-
-                  {isHighlight && (
-                    <div
-                      className="ml-2 px-5 py-1 rounded-full text-xs font-semibold"
-                      style={{
-                        background:
-                          "linear-gradient(90deg,#7C3BFF,#ff6bcb)",
-                        color: "white",
-                        boxShadow:
-                          "0 6px 24px rgba(124,59,255,0.12)",
-                      }}
-                      aria-hidden
-                    >
-                      Best Seller
-                    </div>
-                  )}
-                </div>
-
-                {/* title + price */}
-                <header className="mt-4 mb-4">
-                  <h3
-                    id={`${plan.id}-title`}
-                    className="text-lg md:text-xl font-bold text-white"
-                  >
-                    {plan.title}
-                  </h3>
-
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="text-2xl md:text-3xl font-extrabold text-white">
-                      {formatRupee(plan.price)}
-                    </div>
-                    <div className="text-xs text-gray-400">
-                      {plan.price ? "Starting from" : "Based on requirements"}
-                    </div>
-                  </div>
-
-                  {/* Free SEO badge only for eligible plans */}
-                  {eligibleForFreeSEO && (
-                    <div className="inline-flex items-center gap-2 mt-3 px-2 py-1 rounded-full text-xs font-medium text-green-50 bg-green-700/10 border border-green-700/20">
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        className="flex-shrink-0"
-                        aria-hidden
-                      >
-                        <path
-                          d="M20 6L9 17l-5-5"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span>Free SEO Included</span>
-                    </div>
-                  )}
-                </header>
-
-                {/* features */}
-                <ul
-                  className="text-sm text-gray-300 space-y-3 mb-6 flex-1"
-                  aria-label={`${plan.title} features`}
-                >
-                  {plan.features.map((f, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-3"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        className="flex-shrink-0 mt-1 text-green-400"
-                        aria-hidden
-                      >
-                        <path
-                          d="M20 6L9 17l-5-5"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* CTA */}
-                <div className="mt-auto">
-                  <button
-                    onClick={() => openContactModal({
-                      planTitle: plan.title,
-                      price: plan.price ? formatRupee(plan.price) : "Quote",
-                      prefillEmail: localStorage.getItem("sellestials_email") || ""
-                    })}
-                    type="button"
-                    className={`cursor-target w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md text-white font-semibold transform-gpu transition-transform duration-200 ${isHighlight ? "bg-gradient-to-r from-[#7C3BFF] to-[#ff6bcb]" : "bg-gradient-to-r from-[#0B3D91] to-[#1E90FF]"} shadow-[0_10px_30px_rgba(11,61,145,0.12)] hover:-translate-y-1 focus:ring-2 focus:ring-offset-2 focus:ring-[rgba(11,61,145,0.12)]`}
-                    aria-label={`Choose ${plan.title}`}
-                  >
-                    {plan.ctaLabel}
-                  </button>
-
-                </div>
-              </article>
-            );
-          })}
+                Get Proposal
+              </button>
+            </motion.article>
+          ))}
         </div>
-      </div>
 
-      <div className="max-w-6xl mx-auto mt-8 text-center text-sm text-gray-400">
-        <span>
-          All prices are indicative. Final quote depends on detailed
-          requirements. Taxes extra where applicable.
-        </span>
+        <p className="mt-6 text-xs text-slate-400">
+          Prices shown are baseline references. Final quote depends on feature scope, integrations, and support expectations.
+        </p>
       </div>
     </section>
   );

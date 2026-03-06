@@ -1,147 +1,109 @@
-// src/utils/useLenis.js
 import { useEffect } from "react";
 import Lenis from "@studio-freight/lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const defaultEasing = (t) => 1 - Math.pow(1 - t, 3);
+
+function withHashFallback(target) {
+  if (typeof target !== "string") {
+    return null;
+  }
+
+  const normalized = target.startsWith("#") ? target : `#${target}`;
+  return document.querySelector(normalized) || document.querySelector(target);
+}
 
 export default function useLenis(options = {}) {
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  const duration = options.duration ?? 1.05;
+  const easing = options.easing ?? defaultEasing;
+  const smooth = options.smooth ?? true;
+  const smoothTouch = options.smoothTouch ?? false;
+  const wheelMultiplier = options.wheelMultiplier ?? 1;
+  const touchMultiplier = options.touchMultiplier ?? 1.5;
+  const anchorDuration = options.anchorDuration ?? 0.9;
 
-    // Ensure ScrollTrigger registered
-    try {
-      gsap.registerPlugin(ScrollTrigger);
-    } catch (e) {
-      // ignore if already registered
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
     }
 
-    // If a global lenis already exists (hot reload), destroy it to avoid duplicates
     if (window.__LENIS__) {
       try {
         window.__LENIS__.destroy();
-      } catch (e) {}
+      } catch {
+        // noop
+      }
       window.__LENIS__ = null;
       window.__lenisScrollTo = null;
     }
 
-    // IMPORTANT: disable native CSS smooth behavior so Lenis is authoritative
-    try {
-      document.documentElement.style.scrollBehavior = "auto";
-      document.body.style.scrollBehavior = "auto";
-    } catch (e) {
-      // ignore
-    }
-
-    // Create Lenis instance
     const lenis = new Lenis({
-      duration: options.duration ?? 1.2,
-      easing: options.easing ?? (t => 1 - Math.pow(1 - t, 3)),
-      smooth: options.smooth ?? true,
-      smoothTouch: options.smoothTouch ?? false,
-      wheelMultiplier: options.wheelMultiplier ?? 1,
-      touchMultiplier: options.touchMultiplier ?? 2,
-      // option to specify element if needed: el: options.el ?? undefined
+      duration,
+      easing,
+      smooth,
+      smoothTouch,
+      wheelMultiplier,
+      touchMultiplier,
     });
 
-    // Expose for debugging/programmatic use
     window.__LENIS__ = lenis;
     window.__lenisScrollTo = (target, opts = {}) => {
-      if (!window.__LENIS__) return;
       if (typeof target === "number") {
         lenis.scrollTo(target, opts);
-      } else if (typeof target === "string") {
-        // allow ids without # too
-        const sel = target.startsWith("#") ? target : `#${target}`;
-        const el = document.querySelector(sel);
-        if (el) {
-          lenis.scrollTo(el, opts);
-        } else {
-          // try raw selector as fallback
-          const el2 = document.querySelector(target);
-          if (el2) lenis.scrollTo(el2, opts);
-        }
-      } else if (target instanceof Element) {
+        return;
+      }
+
+      if (target instanceof Element) {
         lenis.scrollTo(target, opts);
+        return;
+      }
+
+      const found = withHashFallback(target);
+      if (found) {
+        lenis.scrollTo(found, opts);
       }
     };
 
-    // Simple debug flag (remove or set false in production)
-    const debug = !!options.debug;
-    if (debug) {
-      console.info("[useLenis] initialized lenis:", lenis);
-    }
-
-    // RAF loop (call lenis.raf each frame)
-    let rafId = null;
-    const onRaf = (time) => {
-      try {
-        lenis.raf(time);
-      } catch (e) {
-        // swallow to avoid breaking app
-        if (debug) console.error("[useLenis] lenis.raf error", e);
-      }
-      // Keep ScrollTrigger in sync
-      if (ScrollTrigger && typeof ScrollTrigger.update === "function") {
-        ScrollTrigger.update();
-      }
-      rafId = requestAnimationFrame(onRaf);
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
     };
-    rafId = requestAnimationFrame(onRaf);
+    rafId = requestAnimationFrame(raf);
 
-    // Refresh ScrollTrigger after layout settles
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        try {
-          ScrollTrigger?.refresh();
-        } catch (e) {
-          if (debug) console.warn("[useLenis] ScrollTrigger.refresh error", e);
-        }
-      });
-    });
-
-    // Refresh on resize/orientationchange
-    const onResize = () => {
-      setTimeout(() => {
-        try {
-          ScrollTrigger?.refresh();
-        } catch (e) {
-          if (debug) console.warn("[useLenis] refresh on resize failed", e);
-        }
-      }, 120);
-    };
-    window.addEventListener("resize", onResize, { passive: true });
-    window.addEventListener("orientationchange", onResize, { passive: true });
-
-    // Intercept anchor clicks with hash targets and use Lenis scrollTo
-    // This ensures Navbar anchors scroll smoothly via Lenis (instead of instant native jump)
-    const anchorHandler = (e) => {
-      const a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a) return;
-      const href = a.getAttribute("href");
-      if (!href || href === "#" || href === "#!") return;
-      // If element exists for the anchor, hijack and use lenis
-      const sel = href.startsWith("#") ? href : `#${href}`;
-      const el = document.querySelector(sel);
-      if (el && window.__lenisScrollTo) {
-        e.preventDefault();
-        window.__lenisScrollTo(el, { duration: options.anchorDuration ?? 1.0 });
+    const onAnchorClick = (event) => {
+      const anchor = event.target.closest && event.target.closest('a[href^="#"]');
+      if (!anchor) {
+        return;
       }
-    };
-    document.addEventListener("click", anchorHandler, { passive: false });
 
-    // Return cleanup
+      const href = anchor.getAttribute("href");
+      if (!href || href === "#") {
+        return;
+      }
+
+      const element = withHashFallback(href);
+      if (!element) {
+        return;
+      }
+
+      event.preventDefault();
+      lenis.scrollTo(element, { duration: anchorDuration });
+    };
+
+    document.addEventListener("click", onAnchorClick, { passive: false });
+
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("orientationchange", onResize);
-      document.removeEventListener("click", anchorHandler);
+      document.removeEventListener("click", onAnchorClick);
+
       try {
         lenis.destroy();
-      } catch (e) {}
+      } catch {
+        // noop
+      }
+
       window.__LENIS__ = null;
       window.__lenisScrollTo = null;
-      if (debug) console.info("[useLenis] lenis destroyed");
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(options)]);
+  }, [anchorDuration, duration, easing, smooth, smoothTouch, touchMultiplier, wheelMultiplier]);
 }

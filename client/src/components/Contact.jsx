@@ -1,248 +1,160 @@
-// src/components/Contact.jsx
-import React, { useEffect, useRef, useState } from "react";
-import { useForm, ValidationError } from "@formspree/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ValidationError, useForm } from "@formspree/react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 
-gsap.registerPlugin?.(ScrollTrigger);
+export default function Contact({ formId = "xrbnkgkz" }) {
+  const [state, handleSubmit] = useForm(formId);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const reduceMotion = useReducedMotion();
 
-export default function Contact({
-    formId = "xrbnkgkz", // your Formspree form id (default from your message)
-    mapEmbedUrl = "https://www.google.com/maps/embed?pb=!1m18!...", // replace with your actual google maps embed URL
-}) {
-    const [state, handleSubmit] = useForm(formId);
-    const rootRef = useRef(null);
-    const formRef = useRef(null);
-    const [sentMessageVisible, setSentMessageVisible] = useState(false);
+  useEffect(() => {
+    if (!state.succeeded) {
+      return;
+    }
 
-    useEffect(() => {
-        if (state.succeeded) {
-            setSentMessageVisible(true);
-            // hide after 4s
-            const t = setTimeout(() => setSentMessageVisible(false), 4000);
-            return () => clearTimeout(t);
-        }
-    }, [state.succeeded]);
+    setShowSuccess(true);
+    const timer = setTimeout(() => setShowSuccess(false), 4500);
+    return () => clearTimeout(timer);
+  }, [state.succeeded]);
 
-    useEffect(() => {
-        const prefersReduced =
-            typeof window !== "undefined" &&
-            window.matchMedia &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (prefersReduced) return;
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: "Sellestial Devs",
+    url: "https://www.sellestials.com/",
+    areaServed: "IN",
+    email: "sellestialdevs@gmail.com",
+    telephone: "+91-86057-74802",
+  };
 
-        const ctx = gsap.context(() => {
-            const root = rootRef.current;
-            if (!root) return;
-            gsap.from(root.querySelectorAll(".contact-anim"), {
-                y: 18,
-                opacity: 0,
-                duration: 0.8,
-                ease: "power3.out",
-                stagger: 0.08,
-                scrollTrigger: {
-                    trigger: root,
-                    start: "top 85%",
-                    once: true,
-                },
-            });
-        }, rootRef);
+  return (
+    <section id="contact" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
 
-        return () => ctx.revert();
-    }, []);
+      <div className="parallax-layer absolute left-0 top-16 h-60 w-60 rounded-full bg-cyan-300/12 blur-3xl" data-parallax="0.09" aria-hidden />
 
-    return (
-        <section
-            id="contact"
-            ref={rootRef}
-            aria-labelledby="contact-heading"
-            className="relative py-16 px-6 md:px-12 lg:px-24"
-            style={{
-                background: "linear-gradient(180deg,#05060A 0%, #0B1220 100%)",
-            }}
+      <div className="relative mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+        <motion.div
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6 }}
+          className="surface-card p-6 md:p-8"
         >
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "Organization",
-                        name: "Sellestial DEVs",
-                        url: typeof window !== "undefined" ? window.location.origin : "https://yourdomain.com",
-                        contactPoint: [
-                            {
-                                "@type": "ContactPoint",
-                                telephone: "+91 86057 74802",
-                                contactType: "customer service",
-                                areaServed: "IN",
-                                availableLanguage: ["English", "Hindi"],
-                            },
-                        ],
-                    }),
-                }}
-            />
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">Contact</p>
+          <h2 className="section-title">Tell us what you are building.</h2>
+          <p className="section-copy mt-4">
+            Share your goals, timeline, and budget range. We will reply with a practical next-step plan.
+          </p>
 
-            <div className="max-w-6xl mx-auto text-center mb-8 contact-anim">
-                <h2 id="contact-heading" className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white">
-                    Get In Touch
-                </h2>
-                <p className="mt-3 text-gray-300 max-w-3xl mx-auto">
-                    Ready to start your project? Contact us for a free consultation — or drop a message and we’ll get back in 24 hours.
-                </p>
+          {showSuccess ? (
+            <div className="mt-5 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm text-emerald-100">
+              Thanks, your message has been sent. We usually respond within one business day.
+            </div>
+          ) : null}
+
+          <form
+            className="mt-6 grid gap-4"
+            onSubmit={(event) => {
+              if (!state.submitting) {
+                handleSubmit(event);
+              }
+            }}
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="text-sm text-slate-200">
+                Full name
+                <input
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  required
+                  className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
+                  placeholder="Your full name"
+                />
+              </label>
+
+              <label className="text-sm text-slate-200">
+                Email
+                <input
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  required
+                  className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
+                  placeholder="you@company.com"
+                />
+                <ValidationError prefix="Email" field="email" errors={state.errors} />
+              </label>
             </div>
 
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                {/* Form column - spans 2 cols on desktop */}
-                <div className="lg:col-span-2 contact-anim">
-                    <div
-                        className="rounded-2xl p-6 shadow-xl"
-                        style={{
-                            background: "linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))",
-                            border: "1px solid rgba(255,255,255,0.04)",
-                        }}
-                    >
-                        <h3 className="text-xl font-semibold text-white mb-4">Send us a message</h3>
+            <label className="text-sm text-slate-200">
+              Phone (optional)
+              <input
+                type="tel"
+                name="phone"
+                autoComplete="tel"
+                className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
+                placeholder="+91..."
+              />
+            </label>
 
-                        {/* success overlay */}
-                        {sentMessageVisible && (
-                            <div className="mb-4 rounded-md bg-green-700/10 border border-green-700/20 p-4 text-green-100">
-                                <strong>Thanks —</strong> we’ve received your message and will respond shortly.
-                            </div>
-                        )}
+            <label className="text-sm text-slate-200">
+              Project brief
+              <textarea
+                name="message"
+                rows="6"
+                required
+                className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
+                placeholder="What are you building, and what does success look like?"
+              />
+              <ValidationError prefix="Message" field="message" errors={state.errors} />
+            </label>
 
-                        <form
-                            ref={formRef}
-                            onSubmit={async (e) => {
-                                // prevent double submission if already sending
-                                if (state.submitting) return;
-                                await handleSubmit(e);
-                            }}
-                        >
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <label className="block">
-                                    <span className="text-sm text-gray-300">Full Name</span>
-                                    <input
-                                        name="name"
-                                        type="text"
-                                        required
-                                        className="mt-2 block w-full rounded-md border border-[rgba(255,255,255,0.06)] bg-[rgba(0,0,0,0.12)] px-4 py-3 text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[rgba(11,61,145,0.12)] cursor-target"
-                                        placeholder="Your name"
-                                        aria-label="Full name"
-                                    />
-                                </label>
+            <button
+              type="submit"
+              disabled={state.submitting}
+              className="mt-2 inline-flex w-fit items-center justify-center rounded-lg bg-gradient-to-r from-cyan-300 to-emerald-300 px-5 py-3 text-sm font-bold uppercase tracking-[0.1em] text-slate-900 disabled:cursor-wait disabled:opacity-70"
+            >
+              {state.submitting ? "Sending" : "Send Inquiry"}
+            </button>
+          </form>
+        </motion.div>
 
-                                <label className="block">
-                                    <span className="text-sm text-gray-300">Email Address</span>
-                                    <input
-                                        name="email"
-                                        type="email"
-                                        required
-                                        className="mt-2 block w-full rounded-md border border-[rgba(255,255,255,0.06)] bg-[rgba(0,0,0,0.12)] px-4 py-3 text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[rgba(11,61,145,0.12)] cursor-target"
-                                        placeholder="you@company.com"
-                                        aria-label="Email address"
-                                    />
-                                    <ValidationError field="email" errors={state.errors} />
-                                </label>
-                            </div>
+        <motion.aside
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="space-y-4"
+        >
+          <article className="surface-card p-6">
+            <h3 className="text-lg font-semibold text-white">Direct contact</h3>
+            <p className="mt-3 text-sm text-slate-300">Prefer a direct conversation? Reach us here.</p>
+            <ul className="mt-4 space-y-2 text-sm text-slate-100">
+              <li>
+                <a href="tel:+918605774802" className="underline-offset-2 hover:underline">
+                  +91 86057 74802
+                </a>
+              </li>
+              <li>
+                <a href="mailto:sellestialdevs@gmail.com" className="underline-offset-2 hover:underline">
+                  sellestialdevs@gmail.com
+                </a>
+              </li>
+            </ul>
+          </article>
 
-                            <label className="block mt-4">
-                                <span className="text-sm text-gray-300">Message</span>
-                                <textarea
-                                    name="message"
-                                    required
-                                    rows={6}
-                                    className="mt-2 block w-full rounded-md border border-[rgba(255,255,255,0.06)] bg-[rgba(0,0,0,0.12)] px-4 py-3 text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[rgba(11,61,145,0.12)] cursor-target"
-                                    placeholder="Tell us briefly about your project, timeline and budget..."
-                                    aria-label="Message"
-                                />
-                                <ValidationError field="message" errors={state.errors} />
-                            </label>
-
-                            <div className="mt-6">
-                                <button
-                                    type="submit"
-                                    disabled={state.submitting}
-                                    className={`inline-flex items-center gap-3 px-5 py-3 rounded-md text-white font-semibold transition-transform transform-gpu ${state.submitting ? "opacity-70 cursor-wait" : "hover:-translate-y-1 cursor-target"
-                                        }`}
-                                    style={{
-                                        background: "linear-gradient(90deg,#0B3D91 0%, #7C3BFF 100%)",
-                                        boxShadow: "0 10px 30px rgba(11,61,145,0.12)",
-                                    }}
-                                    aria-label="Send message"
-                                >
-                                    <svg width="18" height="18" viewBox="0 0 24 24" className="inline-block" fill="none">
-                                        <path d="M22 2L11 13" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                                        <path d="M22 2L15 22l-4-9-9-4 20-7z" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
-                                    <span>{state.submitting ? "Sending..." : "Send Message"}</span>
-                                </button>
-                                {/* small hint */}
-                                <p className="mt-2 text-xs text-gray-400">
-                                    We’ll reply within 24 hours. By submitting you agree to our terms.
-                                </p>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                {/* Right column — contact cards */}
-                <div className="space-y-6 contact-anim">
-                    <div
-                        className="rounded-2xl p-4"
-                        style={{
-                            background: "linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))",
-                            border: "1px solid rgba(255,255,255,0.04)",
-                        }}
-                    >
-                        <h4 className="text-sm font-semibold text-white mb-2">Call Us Now</h4>
-                        <ul className="text-gray-300 text-sm space-y-1">
-                            <li><a className="hover:underline">+91 86057 74802</a></li>
-                        </ul>
-                    </div>
-
-                    <div
-                        className="rounded-2xl p-4"
-                        style={{
-                            background: "linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))",
-                            border: "1px solid rgba(255,255,255,0.04)",
-                        }}
-                    >
-                        <h4 className="text-sm font-semibold text-white mb-2">Email Us</h4>
-                        <ul className="text-gray-300 text-sm space-y-1">
-                            <li><a href="mailto:sellestialdevs@gmail.com" className="hover:underline">sellestialdevs@gmail.com</a></li>
-                        </ul>
-                    </div>
-
-                    { /* google map */}
-
-                    {/*
-                    <div
-                        className="rounded-2xl p-4"
-                        style={{
-                            background: "linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))",
-                            border: "1px solid rgba(255,255,255,0.04)",
-                        }}
-                    >
-                        <h4 className="text-sm font-semibold text-white mb-2">Visit Us</h4>
-                        <p className="text-gray-300 text-sm mb-3">Seminary Hills, Nagpur</p>
-
-                        <div className="w-full rounded-md overflow-hidden border border-[rgba(255,255,255,0.04)]">
-                            <iframe
-                                title="Sellestial DEVs location"
-                                src={mapEmbedUrl}
-                                width="100%"
-                                height="180"
-                                style={{ border: 0, display: "block" }}
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                                aria-hidden="false"
-                            />
-                        </div>
-                    </div>
-*/}
-
-                </div>
-            </div>
-        </section>
-    );
+          <article className="surface-card p-6">
+            <h3 className="text-lg font-semibold text-white">What happens next</h3>
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-300">
+              <li>We review your request and reply with relevant questions.</li>
+              <li>We share a practical proposal with timeline and cost.</li>
+              <li>Once approved, we begin design and implementation.</li>
+            </ol>
+          </article>
+        </motion.aside>
+      </div>
+    </section>
+  );
 }
