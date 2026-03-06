@@ -1,125 +1,95 @@
-// src/components/ServiceModal.jsx
-import React, { useEffect, useRef } from "react";
-import ReactDOM from "react-dom";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 export default function ServiceModal({ open, onClose, service }) {
-  const overlayRef = useRef(null);
   const dialogRef = useRef(null);
-  const lastActiveElRef = useRef(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
 
-    // Save last focused element so we can restore focus on close
-    lastActiveElRef.current = document.activeElement;
-
-    // Lock body scroll (works even with Lenis)
-    const prevOverflow = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Focus the dialog for screen readers/keyboard users
-    setTimeout(() => {
-      dialogRef.current?.focus();
-    }, 0);
-
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-      // trap focus with Tab (basic)
-      if (e.key === "Tab") {
-        const focusables = dialogRef.current.querySelectorAll(
-          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        } else if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        }
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose();
       }
     };
 
-    document.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKeyDown);
+    setTimeout(() => dialogRef.current?.focus(), 0);
+
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-      // restore focus
-      try {
-        lastActiveElRef.current?.focus?.();
-      } catch (e) {}
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !service) {
+    return null;
+  }
 
-  return ReactDOM.createPortal(
+  return createPortal(
     <div
-      ref={overlayRef}
-      className="fixed inset-0 z-[100000] flex items-center justify-center p-4"
-      aria-modal="true"
+      className="fixed inset-0 z-[2200] flex items-center justify-center p-4"
       role="dialog"
-      onMouseDown={(e) => {
-        // close when clicked outside dialog (overlay)
-        if (e.target === overlayRef.current) onClose();
+      aria-modal="true"
+      aria-labelledby="service-modal-title"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
       }}
     >
-      {/* overlay */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" aria-hidden="true" />
-
-      {/* dialog */}
+      <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" aria-hidden />
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative w-full max-w-3xl bg-[#07101a] rounded-2xl p-6 shadow-2xl text-white z-10 focus:outline-none"
-        role="document"
-        aria-labelledby="svc-modal-title"
+        className="surface-card relative z-10 w-full max-w-2xl p-6 text-white outline-none md:p-8"
       >
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 md:text-3xl text-gray-300 hover:text-white"
-          aria-label="Close dialog"
+          className="absolute right-4 top-4 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-sm"
+          aria-label="Close service details"
         >
-          ✕
+          Close
         </button>
 
-        <header className="mb-4">
-          <h2 id="svc-modal-title" className="text-2xl font-bold">
-            {service?.title}
-          </h2>
-          {service?.subtitle && <p className="text-sm text-gray-300 mt-1">{service.subtitle}</p>}
-        </header>
+        <h2 id="service-modal-title" className="text-2xl font-bold">
+          {service.title}
+        </h2>
+        <p className="mt-2 text-sm text-slate-300">{service.subtitle}</p>
 
-        <section className="prose prose-invert max-w-none text-gray-200">
-          <p>{service?.longDescription ?? "More details about this service will appear here."}</p>
+        <p className="mt-5 text-sm leading-7 text-slate-200">{service.longDescription}</p>
 
-          {service?.bullets && (
-            <ul className="mt-4 list-disc pl-5 space-y-2">
-              {service.bullets.map((b, i) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <ul className="mt-5 space-y-2 text-sm text-slate-200">
+          {service.bullets.map((item) => (
+            <li key={item} className="flex gap-2">
+              <span aria-hidden>+</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
 
-        <footer className="mt-6 flex justify-end gap-3">
-          <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              onClose();
-              // use lenis scroll if available
-              const contact = document.querySelector("#contact");
-              if (contact && window.__lenisScrollTo) window.__lenisScrollTo(contact, { duration: 0.9 });
-              else contact?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="px-4 py-2 cursor-target rounded-md bg-gradient-to-r from-[#0B3D91] to-[#7C3BFF] text-white font-medium"
-          >
-            Contact Us
-          </a>
-        </footer>
+        <a
+          href="#contact"
+          onClick={(event) => {
+            event.preventDefault();
+            onClose();
+            const contact = document.querySelector("#contact");
+            if (contact && window.__lenisScrollTo) {
+              window.__lenisScrollTo(contact, { duration: 0.85 });
+            } else {
+              contact?.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+          className="mt-6 inline-flex rounded-lg bg-gradient-to-r from-cyan-300 to-emerald-300 px-4 py-2 text-sm font-bold uppercase tracking-[0.1em] text-slate-900"
+        >
+          Contact Us
+        </a>
       </div>
     </div>,
     document.body

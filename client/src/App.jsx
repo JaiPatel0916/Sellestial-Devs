@@ -1,146 +1,113 @@
-// src/App.jsx
-import React, { useMemo } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import "./index.css";
-import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useMemo } from "react";
+import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
-import LandingPage from "./components/LandingPage";
-import TargetCursor from "./components/TargetCursor";
-import GooeyNavbar from "./components/GooeyNavbar";
 import About from "./components/About";
-import Services from "./components/Services";
-import Pricing from "./components/Pricing";
-import Footer from "./components/Footer";
-import Projects from "./components/Projects";
 import Contact from "./components/Contact";
-import Terms from "./components/Terms";
-import Privacy from "./components/Privacy";
-
-import useLenis from "./utils/useLenis";
-
-import { ContactModalProvider } from "./context/ContactModalContext";
 import ContactModal from "./components/ContactModal";
+import Footer from "./components/Footer";
+import GooeyNavbar from "./components/GooeyNavbar";
+import LandingPage from "./components/LandingPage";
+import Pricing from "./components/Pricing";
+import Projects from "./components/Projects";
+import Services from "./components/Services";
+import { ContactModalProvider } from "./context/ContactModalContext";
+import useLenis from "./utils/useLenis";
+import useParallax from "./utils/useParallax";
+
+const Terms = lazy(() => import("./components/Terms"));
+const Privacy = lazy(() => import("./components/Privacy"));
+
+const PAGE_META = {
+  "/": {
+    title: "Sellestial Devs | UI/UX, Development, SEO",
+    description:
+      "Sellestial Devs creates conversion-ready websites with premium UI/UX, strong performance, and technical SEO built in.",
+  },
+  "/terms": {
+    title: "Terms and Conditions | Sellestial Devs",
+    description:
+      "Read Sellestial Devs terms and conditions for project scope, delivery, pricing, ownership, and support policies.",
+  },
+  "/privacy": {
+    title: "Privacy Policy | Sellestial Devs",
+    description:
+      "Learn how Sellestial Devs handles contact data, analytics data, security, and privacy rights.",
+  },
+};
+
+function RouteMeta() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const current = PAGE_META[location.pathname] || PAGE_META["/"];
+    document.title = current.title;
+
+    let desc = document.querySelector('meta[name="description"]');
+    if (!desc) {
+      desc = document.createElement("meta");
+      desc.setAttribute("name", "description");
+      document.head.appendChild(desc);
+    }
+    desc.setAttribute("content", current.description);
+
+    const canonicalHref =
+      location.pathname === "/"
+        ? "https://www.sellestials.com/"
+        : `https://www.sellestials.com${location.pathname}`;
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", canonicalHref);
+  }, [location.pathname]);
+
+  return null;
+}
 
 function Home() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  useParallax();
+
   useEffect(() => {
     const targetHash = location.state?.scrollTo;
-    if (!targetHash) return;
+    if (!targetHash) {
+      return;
+    }
 
     let cancelled = false;
-    const maxAttempts = 60;        // ~3 seconds (60 * 50ms)
-    const attemptInterval = 50;
     let attempts = 0;
+    const maxAttempts = 45;
 
-    const getNavOffset = () => {
-      // Try exact id first, then generic header/nav, then fallback
-      const navSelectors = ["#site-nav", "nav[role='navigation']", "nav", "header"];
-      for (const s of navSelectors) {
-        const el = document.querySelector(s);
-        if (el) {
-          const h = Math.ceil(el.getBoundingClientRect().height);
-          return h + 8; // small gap
-        }
-      }
-      return 80; // fallback if nothing found
-    };
-
-    // Wait for all images inside a container to load (helps big hero/canvas components)
-    const waitForImagesIn = (container, timeout = 1500) => {
-      if (!container) return Promise.resolve();
-      const imgs = Array.from(container.querySelectorAll("img"));
-      if (!imgs.length) return Promise.resolve();
-
-      const promises = imgs.map((img) => {
-        if (img.complete) return Promise.resolve();
-        return new Promise((res) => {
-          const t = setTimeout(res, timeout); // give up per-image after timeout
-          img.addEventListener(
-            "load",
-            () => {
-              clearTimeout(t);
-              res();
-            },
-            { once: true }
-          );
-          img.addEventListener(
-            "error",
-            () => {
-              clearTimeout(t);
-              res();
-            },
-            { once: true }
-          );
-        });
-      });
-      return Promise.all(promises);
-    };
-
-    const ensureVisible = (el, offset) => {
-      const rect = el.getBoundingClientRect();
-      // Want el.top approximately equal to offset (within a few px)
-      return rect.top <= offset + 4 && rect.top >= offset - 40;
-    };
-
-    const doScrollTo = async () => {
-      attempts += 1;
-      const el = document.querySelector(targetHash);
-      if (!el) {
-        if (attempts < maxAttempts && !cancelled) {
-          setTimeout(doScrollTo, attemptInterval);
-        } else {
-          // clear state and give up
-          navigate(location.pathname, { replace: true, state: {} });
-        }
+    const tryScroll = () => {
+      if (cancelled) {
         return;
       }
 
-      // Wait briefly for images inside the target to finish (helps big media)
-      await waitForImagesIn(el, 1200);
-
-      const offset = getNavOffset();
-      const rect = el.getBoundingClientRect();
-      const absoluteTop = Math.max(0, window.scrollY + rect.top - offset);
-
-      // Use Lenis if available and functional
-      try {
-        if (window.__lenisScrollTo && typeof window.__lenisScrollTo === "function") {
-          // Lenis scroll to pixel position is reliable; wrap in try/catch
-          window.__lenisScrollTo(Math.round(absoluteTop), { duration: 0.9 });
+      attempts += 1;
+      const target = document.querySelector(targetHash);
+      if (target) {
+        if (window.__lenisScrollTo) {
+          window.__lenisScrollTo(target, { duration: 0.95 });
         } else {
-          window.scrollTo({ top: Math.round(absoluteTop), behavior: "smooth" });
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-      } catch (err) {
-        window.scrollTo({ top: Math.round(absoluteTop), behavior: "smooth" });
+        navigate(location.pathname, { replace: true, state: {} });
+        return;
       }
 
-      // After scrolling, wait a tick and verify result. If not aligned, retry a few times.
-      const verifyDelay = 380;
-      setTimeout(() => {
-        if (cancelled) return;
-        const elem = document.querySelector(targetHash);
-        if (!elem) {
-          navigate(location.pathname, { replace: true, state: {} });
-          return;
-        }
-        if (ensureVisible(elem, offset)) {
-          // success — clear state so it doesn't re-run
-          navigate(location.pathname, { replace: true, state: {} });
-        } else if (attempts < maxAttempts) {
-          // layout probably changed (images/canvas). try again.
-          setTimeout(doScrollTo, attemptInterval);
-        } else {
-          // give up after many attempts
-          navigate(location.pathname, { replace: true, state: {} });
-        }
-      }, verifyDelay);
+      if (attempts < maxAttempts) {
+        setTimeout(tryScroll, 60);
+      } else {
+        navigate(location.pathname, { replace: true, state: {} });
+      }
     };
 
-    // Kick off after small delay (let React mount)
-    setTimeout(doScrollTo, 40);
+    setTimeout(tryScroll, 20);
 
     return () => {
       cancelled = true;
@@ -158,9 +125,41 @@ function Home() {
     </>
   );
 }
+
+function AppRoutes() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      if (window.__lenisScrollTo) {
+        window.__lenisScrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }
+  }, [location.pathname]);
+
+  return (
+    <main id="main-content" className="relative z-10">
+      <Suspense
+        fallback={
+          <div className="min-h-[60vh] grid place-items-center text-slate-200">
+            Loading...
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+        </Routes>
+      </Suspense>
+    </main>
+  );
+}
+
 export default function App() {
-  // initialize Lenis once for the whole app
-  useLenis();
+  useLenis({ duration: 1.05, anchorDuration: 0.85 });
 
   const navLinks = useMemo(
     () => [
@@ -168,6 +167,7 @@ export default function App() {
       { label: "About", href: "#about" },
       { label: "Portfolio", href: "#portfolio" },
       { label: "Services", href: "#services" },
+      { label: "Pricing", href: "#pricing" },
       { label: "Contact", href: "#contact" },
     ],
     []
@@ -176,23 +176,19 @@ export default function App() {
   return (
     <Router>
       <ContactModalProvider>
-        <div className="min-h-screen relative bg-gray-950 text-white">
+        <RouteMeta />
+        <div className="main-shell min-h-screen text-white">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-black"
+          >
+            Skip to content
+          </a>
+
           <GooeyNavbar links={navLinks} />
-
-          {/* Routing */}
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/privacy" element={<Privacy />} />
-          </Routes>
-
+          <AppRoutes />
           <Footer />
           <ContactModal />
-
-          {/* Global target cursor overlay */}
-          <div className="fixed inset-0 pointer-events-none z-[999999]">
-            <TargetCursor />
-          </div>
         </div>
       </ContactModalProvider>
     </Router>

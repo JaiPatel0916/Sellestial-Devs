@@ -2,5 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.sellestials.com/sitemap.xml
-
-
+Host: https://www.sellestials.com

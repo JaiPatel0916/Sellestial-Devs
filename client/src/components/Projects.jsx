@@ -1,206 +1,136 @@
-// src/components/Projects.jsx
-import React, { useEffect, useRef, useState } from "react";
-import InfiniteMenu from "./InfiniteMenu";
+import { motion, useReducedMotion } from "framer-motion";
 
-// Use import.meta.url to create robust URLs (works with canvas renderers + Vite)
-const Project1 = new URL("../assets/Project1.png", import.meta.url).href;
-const Project2 = new URL("../assets/Project2.png", import.meta.url).href;
-const Project3 = new URL("../assets/Project3.jpg", import.meta.url).href;
-
-const SAMPLE_ITEMS = [
+const projectCards = [
   {
-    image: Project1, 
-    link: "https://apnakabadiwala.com/",
+    image: new URL("../assets/Project1.png", import.meta.url).href,
     title: "Apna Kabadi Wala",
-    description: "A streamlined web platform that enables users to easily book scrap pickup services, and get transparent scrap value estimates — making recycling simple and accessible.",
+    description:
+      "Lead generation website with clear booking flow, service proof, and action-first mobile UX.",
+    link: "https://apnakabadiwala.com/",
+    tech: ["React", "Performance", "SEO"],
   },
   {
-    image: Project2,
-    link: "https://drshivclinic.netlify.app/",
+    image: new URL("../assets/Project2.png", import.meta.url).href,
     title: "Dr. Shiv Clinic",
-    description: "A modern clinic website enabling patients to book appointments online with real-time confirmation for Dr. Shiv Clinic in Nagpur.",
+    description:
+      "Healthcare site focused on appointment intent, trust signals, and local search visibility.",
+    link: "https://drshivclinic.netlify.app/",
+    tech: ["Responsive", "Branding", "Conversion"],
   },
-   {
-     image: Project3,
-     link: "/",
-     title: "Coming Soon",
-     description: "",
- },
+  {
+    image: new URL("../assets/Project3.jpg", import.meta.url).href,
+    title: "Next Launch",
+    description:
+      "New production build in progress with richer product storytelling and dynamic content sections.",
+    link: "#contact",
+    tech: ["Parallax", "Storytelling", "UI Motion"],
+  },
 ];
 
-export default function Projects({ items = SAMPLE_ITEMS }) {
-  const rootRef = useRef(null);
-  const hintRef = useRef(null);
-  const menuContainerRef = useRef(null);
-  const [visible, setVisible] = useState(false);
+function isExternal(url) {
+  return url.startsWith("http://") || url.startsWith("https://");
+}
 
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      setVisible(true);
-      return;
-    }
-    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setVisible(true);
-      return;
-    }
-    const el = rootRef.current;
-    if (!el) {
-      setVisible(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            io.disconnect();
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const hintEl = hintRef.current;
-    if (!hintEl) return;
-    const onFirst = () => {
-      hintEl.classList.add("opacity-0", "pointer-events-none");
-      setTimeout(() => (hintEl.style.display = "none"), 420);
-      window.removeEventListener("pointerdown", onFirst);
-      window.removeEventListener("touchstart", onFirst);
-      window.removeEventListener("keydown", onFirst);
-    };
-    window.addEventListener("pointerdown", onFirst, { once: true });
-    window.addEventListener("touchstart", onFirst, { once: true });
-    window.addEventListener("keydown", onFirst, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", onFirst);
-      window.removeEventListener("touchstart", onFirst);
-      window.removeEventListener("keydown", onFirst);
-    };
-  }, []);
-
-  useEffect(() => {
-    const container = menuContainerRef.current;
-    if (!container) return;
-    const onKey = (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        const focusable = Array.from(
-          container.querySelectorAll("a, button, [tabindex]:not([tabindex='-1'])")
-        ).filter((n) => !n.hasAttribute("disabled"));
-        if (!focusable.length) return;
-        const idx = focusable.indexOf(document.activeElement);
-        if (e.key === "ArrowRight") {
-          const next = focusable[(idx + 1 + focusable.length) % focusable.length];
-          next?.focus?.();
-          e.preventDefault();
-        } else {
-          const prev = focusable[(idx - 1 + focusable.length) % focusable.length];
-          prev?.focus?.();
-          e.preventDefault();
-        }
-      }
-    };
-    container.addEventListener("keydown", onKey);
-    return () => container.removeEventListener("keydown", onKey);
-  }, []);
+export default function Projects() {
+  const reduceMotion = useReducedMotion();
 
   return (
-    <section
-      id="portfolio"
-      ref={rootRef}
-      aria-labelledby="projects-heading"
-      className="relative py-16 px-6 md:px-12 lg:px-24"
-      style={{
-        background:
-          "radial-gradient(800px 400px at 10% 10%, rgba(9,12,20,0.5), transparent 6%), radial-gradient(900px 450px at 90% 90%, rgba(6,8,15,0.45), transparent 8%), linear-gradient(180deg,#020312 0%, #070916 100%)",
-      }}
-    >
-      <div className="max-w-6xl mx-auto text-center mb-8">
-        <h2 id="projects-heading" className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white">
-          Portfolio
-        </h2>
-        <p className="mt-3 text-gray-300 max-w-3xl mx-auto">
-          A selection of recent work — drag to explore more projects.
-        </p>
-      </div>
+    <section id="portfolio" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+      <div className="parallax-layer absolute right-8 top-20 h-60 w-60 rounded-full bg-emerald-300/15 blur-3xl" data-parallax="0.1" aria-hidden />
 
-      <div className="max-w-7xl mx-auto relative">
-        <div
-          ref={hintRef}
-          className="absolute right-6 top-4 z-20 flex items-center gap-3 bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.04)] text-sm text-gray-300 px-3 py-2 rounded-full backdrop-blur-sm transition-opacity duration-300"
-          aria-hidden
+      <div className="relative mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6 }}
+          className="mb-10 flex flex-wrap items-end justify-between gap-5"
         >
-          <svg className="w-4 h-4 text-white animate-pulse" viewBox="0 0 24 24" fill="none">
-            <path d="M4 12h16M14 6l6 6-6 6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span className="whitespace-nowrap">Drag to see more projects</span>
-        </div>
+          <div className="max-w-3xl">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200">Portfolio</p>
+            <h2 className="section-title">Selected builds with measurable business outcomes.</h2>
+            <p className="section-copy mt-4">
+              Each project balances motion, information architecture, and speed so users feel confidence and act fast.
+            </p>
+          </div>
+          <a
+            href="#contact"
+            className="rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/10"
+          >
+            Discuss your project
+          </a>
+        </motion.div>
 
-        <div
-          ref={menuContainerRef}
-          className={`relative w-full h-[520px] md:h-[420px] lg:h-[500px] rounded-xl overflow-hidden ${
-            visible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-6"
-          } transition-all duration-600`}
-        >
-          {typeof InfiniteMenu !== "undefined" && InfiniteMenu ? (
-            <div className="h-full w-full">
-              {/* InfiniteMenu often expects image URLs; we passed items with `image` as URLs above */}
-              <InfiniteMenu items={itemsWithLazy(itemsOrDefault(items))} aria-label="Portfolio" />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-4">
-              {items.map((it, idx) => (
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {projectCards.map((project, index) => {
+            const card = (
+              <motion.article
+                key={project.title}
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.55, delay: index * 0.08 }}
+                className="surface-card group overflow-hidden"
+              >
+                <div className="relative overflow-hidden">
+                  <img
+                    src={project.image}
+                    alt={`${project.title} project preview`}
+                    loading="lazy"
+                    decoding="async"
+                    width="1200"
+                    height="700"
+                    className="h-56 w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" aria-hidden />
+                </div>
+
+                <div className="p-6">
+                  <h3 className="text-xl font-semibold text-white">{project.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-300">{project.description}</p>
+
+                  <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
+                    {project.tech.map((tag) => (
+                      <li
+                        key={tag}
+                        className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-medium uppercase tracking-[0.1em] text-slate-200"
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-200">
+                    View project
+                    <span aria-hidden>-&gt;</span>
+                  </span>
+                </div>
+              </motion.article>
+            );
+
+            if (isExternal(project.link)) {
+              return (
                 <a
-                  key={idx}
-                  href={it.link}
-                  className="block rounded-lg overflow-hidden shadow-lg border border-[rgba(255,255,255,0.03)] bg-[rgba(255,255,255,0.02)] focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  key={project.title}
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${project.title}`}
+                  className="block"
                 >
-                  <img src={it.image} alt={it.title} loading="lazy" className="w-full h-48 object-cover" />
-                  
-                  <div className="p-4">
-                    <h3 className="text-lg font-semibold text-white">{it.title}</h3>
-                    <p className="text-sm text-slate-300 mt-1">{it.description}</p>
-                  </div>
+                  {card}
                 </a>
-              ))}
-            </div>
-          )}
+              );
+            }
+
+            return (
+              <a key={project.title} href={project.link} className="block" aria-label={`Open ${project.title}`}>
+                {card}
+              </a>
+            );
+          })}
         </div>
       </div>
-
     </section>
   );
-}
-
-function itemsOrDefault(external) {
-  return external || SAMPLE_ITEMS;
-}
-
-function itemsWithLazy(list) {
-  try {
-    return list.map((it) => {
-      return {
-        ...it,
-        imgNode: (
-          <img
-            src={it.image}
-            alt={it.title || "project image"}
-            loading="lazy"
-            decoding="async"
-            width={1200}
-            height={800}
-            className="w-full h-full object-cover"
-            style={{ display: "block" }}
-          />
-        ),
-      };
-    });
-  } catch (e) {
-    return list;
-  }
 }
