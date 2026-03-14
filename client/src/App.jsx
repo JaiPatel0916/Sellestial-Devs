@@ -11,9 +11,11 @@ import Pricing from "./components/Pricing";
 import Projects from "./components/Projects";
 import Services from "./components/Services";
 import { ParticleTextEffect } from "@/components/ui/particle-text-effect";
+import AdminPanel from "@/components/ui/demo";
 import { ContactModalProvider } from "./context/ContactModalContext";
 import useLenis from "./utils/useLenis";
 import useParallax from "./utils/useParallax";
+import { trackPageView } from "./utils/visitor";
 
 const Terms = lazy(() => import("./components/Terms"));
 const Privacy = lazy(() => import("./components/Privacy"));
@@ -33,6 +35,10 @@ const PAGE_META = {
     title: "Privacy Policy | Sellestial Devs",
     description:
       "Learn how Sellestial Devs handles contact data, analytics data, security, and privacy rights.",
+  },
+  "/admin": {
+    title: "Admin Panel | Sellestial Devs",
+    description: "Manage pricing, promo codes, visitors, and contact requests for Sellestial Devs.",
   },
 };
 
@@ -140,6 +146,10 @@ function AppRoutes() {
     }
   }, [location.pathname]);
 
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location.pathname]);
+
   return (
     <main id="main-content" className="relative z-10">
       <Suspense
@@ -153,6 +163,7 @@ function AppRoutes() {
           <Route path="/" element={<Home />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/admin" element={<AdminPanel />} />
         </Routes>
       </Suspense>
     </main>
@@ -210,9 +221,12 @@ export default function App() {
     };
   }, [isPreloaderVisible]);
 
-  return (
-    <Router>
-      <ContactModalProvider>
+  const AppShell = () => {
+    const location = useLocation();
+    const isAdminRoute = location.pathname.startsWith("/admin");
+
+    return (
+      <>
         <RouteMeta />
         <div className="main-shell min-h-screen text-white">
           <a
@@ -222,7 +236,7 @@ export default function App() {
             Skip to content
           </a>
 
-          <GooeyNavbar links={navLinks} />
+          {!isAdminRoute ? <GooeyNavbar links={navLinks} /> : null}
           <AppRoutes />
           <Footer />
           <ContactModal />
@@ -245,6 +259,14 @@ export default function App() {
             }`}
           />
         ) : null}
+      </>
+    );
+  };
+
+  return (
+    <Router>
+      <ContactModalProvider>
+        <AppShell />
       </ContactModalProvider>
     </Router>
   );

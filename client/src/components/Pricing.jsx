@@ -1,8 +1,9 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useContactModal } from "../context/ContactModalContext";
+import { apiRequest } from "../utils/api";
 
-const plans = [
+const DEFAULT_PLANS = [
   {
     id: "launch",
     title: "Launch",
@@ -57,17 +58,60 @@ const plans = [
   },
 ];
 
-function formatPrice(price) {
-  if (!price) {
+const formatPrice = (plan) => {
+  if (plan?.price === null || plan?.price === undefined) {
     return "Custom Quote";
   }
 
-  return `INR ${price.toLocaleString("en-IN")}`;
-}
+  const currency = plan?.currency || "INR";
+  const formatter = new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  });
+
+  const base = formatter.format(plan.price);
+  if (plan?.billingInterval && plan.billingInterval !== "one-time") {
+    const intervalLabel = plan.billingInterval === "monthly" ? "mo" : "yr";
+    return `${base}/${intervalLabel}`;
+  }
+
+  return base;
+};
 
 export default function Pricing() {
   const reduceMotion = useReducedMotion();
   const { openContactModal } = useContactModal();
+  const [plans, setPlans] = useState(DEFAULT_PLANS);
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchPlans = async () => {
+      try {
+        const data = await apiRequest("/pricing");
+        if (mounted && Array.isArray(data?.plans) && data.plans.length > 0) {
+          setPlans(data.plans);
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(err.message || "Unable to load pricing yet.");
+        }
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchPlans();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const catalogSchema = useMemo(
     () => ({
@@ -76,16 +120,16 @@ export default function Pricing() {
       name: "Sellestial Devs pricing plans",
       itemListElement: plans.map((plan) => ({
         "@type": "Offer",
-        priceCurrency: "INR",
-        price: plan.price ? String(plan.price) : undefined,
+        priceCurrency: plan.currency || "INR",
+        price: plan.price !== null && plan.price !== undefined ? String(plan.price) : undefined,
         itemOffered: {
           "@type": "Service",
           name: plan.title,
-          description: plan.features.join(" | "),
+          description: (plan.features || []).join(" | "),
         },
       })),
     }),
-    []
+    [plans]
   );
 
   return (
@@ -109,10 +153,16 @@ export default function Pricing() {
           </p>
         </motion.div>
 
+        {error ? (
+          <div className="mb-6 rounded-xl border border-rose-300/30 bg-rose-300/10 px-4 py-3 text-sm text-rose-100">
+            {error}
+          </div>
+        ) : null}
+
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan, index) => (
             <motion.article
-              key={plan.id}
+              key={plan.id || plan._id || plan.title}
               initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
@@ -130,11 +180,11 @@ export default function Pricing() {
                 ) : null}
               </div>
 
-              <p className="text-2xl font-black text-white">{formatPrice(plan.price)}</p>
+              <p className="text-2xl font-black text-white">{formatPrice(plan)}</p>
               <p className="mt-2 text-sm text-slate-300">{plan.summary}</p>
 
               <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-200" aria-label={`${plan.title} plan features`}>
-                {plan.features.map((feature) => (
+                {(plan.features || []).map((feature) => (
                   <li key={feature} className="flex items-start gap-2">
                     <span aria-hidden>+</span>
                     <span>{feature}</span>
@@ -147,7 +197,7 @@ export default function Pricing() {
                 onClick={() =>
                   openContactModal({
                     planTitle: plan.title,
-                    price: plan.price ? formatPrice(plan.price) : "Custom Quote",
+                    price: plan.price !== null && plan.price !== undefined ? formatPrice(plan) : "Custom Quote",
                     prefillEmail: localStorage.getItem("sellestials_email") || "",
                   })
                 }
@@ -160,7 +210,9 @@ export default function Pricing() {
         </div>
 
         <p className="mt-6 text-xs text-slate-400">
-          Prices shown are baseline references. Final quote depends on feature scope, integrations, and support expectations.
+          {isLoading
+            ? "Loading live pricing from the admin dashboard."
+            : "Prices shown are baseline references. Final quote depends on feature scope, integrations, and support expectations."}
         </p>
       </div>
     </section>

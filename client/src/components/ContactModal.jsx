@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useContactModal } from "../context/ContactModalContext";
-
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/xrbnkgkz";
+import { apiRequest } from "../utils/api";
 
 export default function ContactModal() {
   const { open, payload, closeContactModal } = useContactModal();
@@ -53,6 +52,11 @@ export default function ContactModal() {
     event.preventDefault();
     setStatus(null);
 
+    if (!name.trim()) {
+      setStatus({ type: "error", message: "Please add your full name." });
+      return;
+    }
+
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       setStatus({ type: "error", message: "Please add a valid email address." });
       return;
@@ -66,29 +70,17 @@ export default function ContactModal() {
     setSubmitting(true);
 
     try {
-      const response = await fetch(FORMSPREE_ENDPOINT, {
+      await apiRequest("/contacts", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          message,
+        body: {
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
           plan: payload?.planTitle || "",
           price: payload?.price || "",
           source: window.location.href,
-        }),
+        },
       });
-
-      const json = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const msg = json?.error || "Submission failed. Please try again.";
-        setStatus({ type: "error", message: String(msg) });
-        return;
-      }
 
       localStorage.setItem("sellestials_email", email);
       setStatus({ type: "success", message: "Message sent. We will contact you shortly." });
@@ -135,6 +127,7 @@ export default function ContactModal() {
             onChange={(event) => setName(event.target.value)}
             placeholder="Full name"
             autoComplete="name"
+            required
             className="w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
           />
 
