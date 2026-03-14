@@ -8,6 +8,11 @@ export default defineConfig({
       "@": "/src",
     },
   },
+  server: {
+    proxy: {
+      "/api": "http://localhost:5000",
+    },
+  },
   assetsInclude: ["**/*.glb"],
   build: {
     target: "es2020",
@@ -17,7 +22,6 @@ export default defineConfig({
         manualChunks: {
           vendor: ["react", "react-dom", "react-router-dom"],
           motion: ["framer-motion"],
-          forms: ["@formspree/react"],
           smooth: ["@studio-freight/lenis"],
         },
       },

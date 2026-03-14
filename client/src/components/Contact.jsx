@@ -1,21 +1,55 @@
-import { ValidationError, useForm } from "@formspree/react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { apiRequest } from "../utils/api";
 
-export default function Contact({ formId = "xrbnkgkz" }) {
-  const [state, handleSubmit] = useForm(formId);
-  const [showSuccess, setShowSuccess] = useState(false);
+export default function Contact() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [status, setStatus] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (!state.succeeded) {
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setStatus(null);
+
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+      setStatus({ type: "error", message: "Please add a valid email address." });
       return;
     }
 
-    setShowSuccess(true);
-    const timer = setTimeout(() => setShowSuccess(false), 4500);
-    return () => clearTimeout(timer);
-  }, [state.succeeded]);
+    if (form.message.trim().length < 8) {
+      setStatus({ type: "error", message: "Please provide a short project message." });
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      await apiRequest("/contacts", {
+        method: "POST",
+        body: {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          message: form.message.trim(),
+          source: window.location.href,
+        },
+      });
+
+      localStorage.setItem("sellestials_email", form.email.trim());
+      setForm({ name: "", email: "", phone: "", message: "" });
+      setStatus({ type: "success", message: "Thanks, your message has been sent. We will respond within one business day." });
+    } catch (err) {
+      setStatus({ type: "error", message: err.message || "Submission failed. Please try again." });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const orgSchema = {
     "@context": "https://schema.org",
@@ -47,20 +81,19 @@ export default function Contact({ formId = "xrbnkgkz" }) {
             Share your goals, timeline, and budget range. We will reply with a practical next-step plan.
           </p>
 
-          {showSuccess ? (
-            <div className="mt-5 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm text-emerald-100">
-              Thanks, your message has been sent. We usually respond within one business day.
+          {status ? (
+            <div
+              className={`mt-5 rounded-lg border px-4 py-3 text-sm ${
+                status.type === "error"
+                  ? "border-rose-300/30 bg-rose-300/10 text-rose-100"
+                  : "border-emerald-300/30 bg-emerald-300/10 text-emerald-100"
+              }`}
+            >
+              {status.message}
             </div>
           ) : null}
 
-          <form
-            className="mt-6 grid gap-4"
-            onSubmit={(event) => {
-              if (!state.submitting) {
-                handleSubmit(event);
-              }
-            }}
-          >
+          <form className="mt-6 grid gap-4" onSubmit={submit}>
             <div className="grid gap-4 md:grid-cols-2">
               <label className="text-sm text-slate-200">
                 Full name
@@ -69,6 +102,8 @@ export default function Contact({ formId = "xrbnkgkz" }) {
                   name="name"
                   autoComplete="name"
                   required
+                  value={form.name}
+                  onChange={handleChange}
                   className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
                   placeholder="Your full name"
                 />
@@ -81,10 +116,11 @@ export default function Contact({ formId = "xrbnkgkz" }) {
                   name="email"
                   autoComplete="email"
                   required
+                  value={form.email}
+                  onChange={handleChange}
                   className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
                   placeholder="you@company.com"
                 />
-                <ValidationError prefix="Email" field="email" errors={state.errors} />
               </label>
             </div>
 
@@ -94,6 +130,8 @@ export default function Contact({ formId = "xrbnkgkz" }) {
                 type="tel"
                 name="phone"
                 autoComplete="tel"
+                value={form.phone}
+                onChange={handleChange}
                 className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
                 placeholder="+91..."
               />
@@ -105,18 +143,19 @@ export default function Contact({ formId = "xrbnkgkz" }) {
                 name="message"
                 rows="6"
                 required
+                value={form.message}
+                onChange={handleChange}
                 className="mt-2 w-full rounded-lg border border-white/15 bg-slate-950/65 px-4 py-3 text-sm text-white outline-none ring-cyan-200/30 transition focus:ring"
                 placeholder="What are you building, and what does success look like?"
               />
-              <ValidationError prefix="Message" field="message" errors={state.errors} />
             </label>
 
             <button
               type="submit"
-              disabled={state.submitting}
+              disabled={submitting}
               className="mt-2 inline-flex w-fit items-center justify-center rounded-lg bg-gradient-to-r from-cyan-300 to-emerald-300 px-5 py-3 text-sm font-bold uppercase tracking-[0.1em] text-slate-900 disabled:cursor-wait disabled:opacity-70"
             >
-              {state.submitting ? "Sending" : "Send Inquiry"}
+              {submitting ? "Sending" : "Send Inquiry"}
             </button>
           </form>
         </motion.div>

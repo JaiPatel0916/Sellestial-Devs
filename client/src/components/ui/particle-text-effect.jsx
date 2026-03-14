@@ -215,7 +215,7 @@ export function ParticleTextEffect({
     }
 
     const offscreenCanvas = document.createElement("canvas");
-    const offscreenCtx = offscreenCanvas.getContext("2d");
+    const offscreenCtx = offscreenCanvas.getContext("2d", { willReadFrequently: true });
     if (!offscreenCtx) {
       return undefined;
     }
@@ -320,7 +320,6 @@ export function ParticleTextEffect({
     };
 
     const animate = (timestamp = 0) => {
-      const ctx = canvas.getContext("2d");
       if (!ctx) {
         return;
       }
