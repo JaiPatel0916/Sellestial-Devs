@@ -701,7 +701,7 @@ export default function AdminPanel() {
                     <div className="rounded-lg border border-white/10 bg-slate-950/40 p-4">
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-300">Visitors</p>
                       <p className="mt-2 text-2xl font-semibold text-white">{overviewStats.visitors}</p>
-                      <p className="mt-1 text-xs text-slate-400">Last 7 days: {visitorStats?.last7Days ?? 0}</p>
+                      <p className="mt-1 text-xs text-slate-400">Last 3 days: {visitorStats?.last3Days ?? 0}</p>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-slate-950/40 p-4">
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-300">Open contacts</p>
@@ -1118,8 +1118,8 @@ export default function AdminPanel() {
                       <p className="mt-2 text-2xl font-semibold text-white">{visitorStats?.total ?? 0}</p>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-slate-950/40 p-4">
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-300">Last 7 days</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">{visitorStats?.last7Days ?? 0}</p>
+                      <p className="text-xs uppercase tracking-[0.2em] text-slate-300">Last 3 days</p>
+                      <p className="mt-2 text-2xl font-semibold text-white">{visitorStats?.last3Days ?? 0}</p>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-slate-950/40 p-4">
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-300">Top page</p>

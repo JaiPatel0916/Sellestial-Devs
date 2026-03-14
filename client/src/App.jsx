@@ -170,6 +170,53 @@ function AppRoutes() {
   );
 }
 
+function AppShell({
+  navLinks,
+  isPreloaderVisible,
+  isPreloaderFading,
+  handlePreloaderComplete,
+}) {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
+
+  return (
+    <>
+      <RouteMeta />
+      <div className="main-shell min-h-screen text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-black"
+        >
+          Skip to content
+        </a>
+
+        {!isAdminRoute ? <GooeyNavbar links={navLinks} /> : null}
+        <AppRoutes />
+        <Footer />
+        <ContactModal />
+      </div>
+
+      {isPreloaderVisible ? (
+        <ParticleTextEffect
+          words={["SellestialDevs", "Welcomes You"]}
+          fullscreen
+          loopWords={false}
+          wordDurationMs={5200}
+          settleRatioThreshold={0.9}
+          settleDistanceThreshold={3.2}
+          settleSpeedThreshold={0.55}
+          maxSettleWaitMs={800}
+          showInstructions={false}
+          onComplete={handlePreloaderComplete}
+          className={`fixed inset-0 z-[4000] transition-opacity duration-700 ${
+            isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+        />
+      ) : null}
+    </>
+  );
+}
+
 export default function App() {
   useLenis({ duration: 1.05, anchorDuration: 0.85 });
   const [isPreloaderVisible, setIsPreloaderVisible] = useState(true);
@@ -221,52 +268,15 @@ export default function App() {
     };
   }, [isPreloaderVisible]);
 
-  const AppShell = () => {
-    const location = useLocation();
-    const isAdminRoute = location.pathname.startsWith("/admin");
-
-    return (
-      <>
-        <RouteMeta />
-        <div className="main-shell min-h-screen text-white">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-black"
-          >
-            Skip to content
-          </a>
-
-          {!isAdminRoute ? <GooeyNavbar links={navLinks} /> : null}
-          <AppRoutes />
-          <Footer />
-          <ContactModal />
-        </div>
-
-        {isPreloaderVisible ? (
-          <ParticleTextEffect
-            words={["SellestialDevs", "Welcomes You"]}
-            fullscreen
-            loopWords={false}
-            wordDurationMs={5200}
-            settleRatioThreshold={0.9}
-            settleDistanceThreshold={3.2}
-            settleSpeedThreshold={0.55}
-            maxSettleWaitMs={800}
-            showInstructions={false}
-            onComplete={handlePreloaderComplete}
-            className={`fixed inset-0 z-[4000] transition-opacity duration-700 ${
-              isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
-            }`}
-          />
-        ) : null}
-      </>
-    );
-  };
-
   return (
     <Router>
       <ContactModalProvider>
-        <AppShell />
+        <AppShell
+          navLinks={navLinks}
+          isPreloaderVisible={isPreloaderVisible}
+          isPreloaderFading={isPreloaderFading}
+          handlePreloaderComplete={handlePreloaderComplete}
+        />
       </ContactModalProvider>
     </Router>
   );

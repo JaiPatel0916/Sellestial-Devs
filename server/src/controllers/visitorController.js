@@ -29,6 +29,21 @@ export const trackVisitor = asyncHandler(async (req, res) => {
   const ipHash = hashIp(ip, process.env.IP_HASH_SALT || "");
   const path = req.body.path || "";
   const isAdminPath = typeof path === "string" && path.startsWith("/admin");
+  const dedupeWindowMs = Number(process.env.VISITOR_DEDUPE_WINDOW_MS || 15000);
+  const dedupeSince = new Date(Date.now() - dedupeWindowMs);
+
+  const existingVisit = await Visitor.findOne({
+    sessionId: req.body.sessionId,
+    path,
+    createdAt: { $gte: dedupeSince },
+  })
+    .sort({ createdAt: -1 })
+    .select("_id")
+    .lean();
+
+  if (existingVisit) {
+    return res.json({ success: true, deduped: true });
+  }
 
   await Visitor.create({
     sessionId: req.body.sessionId,
@@ -72,8 +87,8 @@ export const listVisitors = asyncHandler(async (req, res) => {
 
 export const visitorStats = asyncHandler(async (req, res) => {
   const total = await Visitor.countDocuments();
-  const last7DaysSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const last7Days = await Visitor.countDocuments({ createdAt: { $gte: last7DaysSince } });
+  const last3DaysSince = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+  const last3Days = await Visitor.countDocuments({ createdAt: { $gte: last3DaysSince } });
 
   const topPages = await Visitor.aggregate([
     { $group: { _id: "$path", count: { $sum: 1 } } },
@@ -83,7 +98,8 @@ export const visitorStats = asyncHandler(async (req, res) => {
 
   res.json({
     total,
-    last7Days,
+    last3Days,
+    last7Days: last3Days,
     topPages: topPages.map((page) => ({ path: page._id, count: page.count })),
   });
 });

@@ -1,6 +1,9 @@
 ﻿import { apiRequest } from "./api";
 
 const VISITOR_KEY = "sellestials_visitor_id";
+const TRACK_KEY_PREFIX = "sellestials_track_";
+const TRACK_DEDUPE_MS = 15000;
+const inFlightTrackKeys = new Set();
 
 const generateId = () => {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -16,6 +19,34 @@ const clampString = (value, max) => {
   }
   const text = String(value).trim();
   return text.length > max ? text.slice(0, max) : text;
+};
+
+const getTrackKey = (sessionId, path) => `${TRACK_KEY_PREFIX}${sessionId}:${path}`;
+
+const wasRecentlyTracked = (trackKey) => {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  const raw = window.sessionStorage.getItem(trackKey);
+  if (!raw) {
+    return false;
+  }
+
+  const lastTrackedAt = Number(raw);
+  if (!Number.isFinite(lastTrackedAt)) {
+    return false;
+  }
+
+  return Date.now() - lastTrackedAt < TRACK_DEDUPE_MS;
+};
+
+const markTrackedNow = (trackKey) => {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.sessionStorage.setItem(trackKey, String(Date.now()));
 };
 
 export const getVisitorId = () => {
@@ -38,19 +69,31 @@ export const trackPageView = async (path) => {
     return;
   }
 
+  const sessionId = clampString(getVisitorId(), 120);
+  const normalizedPath = clampString(path || window.location.pathname, 200) || "/";
+  const trackKey = getTrackKey(sessionId, normalizedPath);
+
+  if (inFlightTrackKeys.has(trackKey) || wasRecentlyTracked(trackKey)) {
+    return;
+  }
+
+  inFlightTrackKeys.add(trackKey);
   try {
     await apiRequest("/visitors/track", {
       method: "POST",
       body: {
-        sessionId: clampString(getVisitorId(), 120),
-        path: clampString(path || window.location.pathname, 200),
+        sessionId,
+        path: normalizedPath,
         referrer: clampString(document.referrer || "", 200),
         title: clampString(document.title || "", 160),
         userAgent: clampString(navigator.userAgent || "", 220),
       },
     });
+    markTrackedNow(trackKey);
   } catch {
     // Tracking should never block the UI.
+  } finally {
+    inFlightTrackKeys.delete(trackKey);
   }
 };
 
