@@ -7,6 +7,11 @@ import morgan from "morgan";
 import routes from "./routes/index.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
+const DEFAULT_ALLOWED_ORIGINS = [
+  "http://localhost:5173",
+  "https://sellestial-devs.vercel.app",
+];
+
 const normalizeOrigin = (value = "") =>
   String(value)
     .trim()
@@ -17,14 +22,13 @@ export const createServer = () => {
 
   app.set("trust proxy", 1);
 
-  const origins = (process.env.CORS_ORIGIN || "")
-    .split(",")
-    .map((origin) => normalizeOrigin(origin))
-    .filter(Boolean);
-
-  if (process.env.NODE_ENV === "production" && origins.length === 0) {
-    throw new Error("CORS_ORIGIN must be configured in production.");
-  }
+  const origins = new Set([
+    ...DEFAULT_ALLOWED_ORIGINS,
+    ...(process.env.CORS_ORIGIN || "")
+      .split(",")
+      .map((origin) => normalizeOrigin(origin))
+      .filter(Boolean),
+  ]);
 
   const requireHttps = (req, res, next) => {
     if (process.env.NODE_ENV !== "production") {
@@ -46,17 +50,20 @@ export const createServer = () => {
           return callback(null, true);
         }
 
-        if (!origins.length) {
+        if (!origins.size) {
           return callback(null, true);
         }
 
-        if (origins.includes(normalizeOrigin(origin))) {
+        if (origins.has(normalizeOrigin(origin))) {
           return callback(null, true);
         }
 
-        return callback(new Error("Not allowed by CORS"));
+        const error = new Error("Not allowed by CORS");
+        error.status = 403;
+        return callback(error);
       },
       credentials: true,
+      optionsSuccessStatus: 204,
     })
   );
   app.use(helmet());
