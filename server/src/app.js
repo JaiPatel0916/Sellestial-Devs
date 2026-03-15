@@ -7,6 +7,11 @@ import morgan from "morgan";
 import routes from "./routes/index.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
+const normalizeOrigin = (value = "") =>
+  String(value)
+    .trim()
+    .replace(/\/+$/, "");
+
 export const createServer = () => {
   const app = express();
 
@@ -14,7 +19,7 @@ export const createServer = () => {
 
   const origins = (process.env.CORS_ORIGIN || "")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => normalizeOrigin(origin))
     .filter(Boolean);
 
   if (process.env.NODE_ENV === "production" && origins.length === 0) {
@@ -45,7 +50,7 @@ export const createServer = () => {
           return callback(null, true);
         }
 
-        if (origins.includes(origin)) {
+        if (origins.includes(normalizeOrigin(origin))) {
           return callback(null, true);
         }
 
