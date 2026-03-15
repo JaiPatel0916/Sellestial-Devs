@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const LAST_UPDATED = "March 6, 2026";
 
 const sections = [
@@ -75,9 +77,9 @@ export default function Terms() {
         </section>
 
         <div className="mt-10 flex flex-wrap items-center gap-4 text-sm text-slate-300">
-          <a href="/" className="w-full rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-center hover:bg-white/10 sm:w-auto">
+          <Link to="/" className="w-full rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-center hover:bg-white/10 sm:w-auto">
             Back to Home
-          </a>
+          </Link>
           <a href="mailto:sellestialdevs@gmail.com" className="underline-offset-2 hover:underline">
             Contact for custom legal terms
           </a>
