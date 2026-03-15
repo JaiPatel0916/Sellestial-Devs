@@ -40,11 +40,11 @@ const SCHEMA = {
   "@type": "TermsOfService",
   name: "Sellestial Devs Terms and Conditions",
   dateModified: "2026-03-06",
-  url: "https://www.sellestials.com/terms",
+  url: "https://www.sellestial.dev/terms",
   provider: {
     "@type": "Organization",
     name: "Sellestial Devs",
-    url: "https://www.sellestials.com/",
+    url: "https://www.sellestial.dev/",
   },
 };
 const SCHEMA_JSON = JSON.stringify(SCHEMA);
