@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import BrandIcon from "./BrandIcon";
+import sdLogo from "../assets/sd logo.png";
 
 function isHashLink(href) {
   return typeof href === "string" && href.startsWith("#");
@@ -150,20 +150,20 @@ export default function GooeyNavbar({ links = [] }) {
   return (
     <header className="fixed inset-x-0 top-0 z-[1200] px-4 pt-4">
       <div className="mx-auto max-w-7xl pointer-events-none">
-        <div className="mb-2 h-[2px] w-full overflow-hidden rounded bg-white/10">
-          <div
-            className="h-full origin-left bg-gradient-to-r from-cyan-300 via-sky-400 to-emerald-300 transition-transform duration-150"
-            style={{ transform: `scaleX(${progress})` }}
-            aria-hidden
-          />
-        </div>
-
         <nav
           id="site-nav"
           role="navigation"
           aria-label="Primary"
-          className="pointer-events-auto rounded-2xl border border-white/10 bg-slate-950/72 px-4 py-3 shadow-[0_18px_36px_rgba(2,6,23,0.45)] backdrop-blur-xl"
+          className="pointer-events-auto relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/72 px-4 py-3 shadow-[0_18px_36px_rgba(2,6,23,0.45)] backdrop-blur-xl"
         >
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-white/10">
+            <div
+              className="h-full origin-left bg-gradient-to-r from-cyan-300 via-sky-400 to-emerald-300 transition-transform duration-150"
+              style={{ transform: `scaleX(${progress})` }}
+              aria-hidden
+            />
+          </div>
+
           <div className="flex items-center justify-between gap-4">
             <a
               href="/"
@@ -171,8 +171,14 @@ export default function GooeyNavbar({ links = [] }) {
               className="group flex items-center gap-3 rounded-lg px-2 py-1"
               aria-label="Sellestial Devs home"
             >
-              <div className="grid h-10 w-12 place-items-center rounded-xl border border-cyan-300/35 bg-gradient-to-br from-cyan-300/20 via-sky-300/10 to-emerald-300/10">
-                <BrandIcon className="h-6 w-auto text-white" />
+              <div className="grid h-10 w-12 place-items-center rounded-xl border border-cyan-300/35 bg-gradient-to-br from-cyan-300/20 via-sky-300/10 to-emerald-300/10 p-1">
+                <img
+                  src={sdLogo}
+                  alt="Sellestial Devs logo"
+                  className="h-full w-full object-contain"
+                  loading="eager"
+                  decoding="async"
+                />
               </div>
               <div className="hidden min-[420px]:block">
                 <div className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-200/80">

@@ -23,9 +23,10 @@ const stats = [
   { label: "Support Coverage", value: 24, suffix: "/7" },
 ];
 
-function Counter({ value, suffix, label }) {
+function Counter({ value, suffix, label, reduceMotion }) {
   const [display, setDisplay] = useState(0);
   const rootRef = useRef(null);
+  const hasStartedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -33,8 +34,7 @@ function Counter({ value, suffix, label }) {
       return;
     }
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    if (reduceMotion) {
       setDisplay(value);
       return;
     }
@@ -48,12 +48,13 @@ function Counter({ value, suffix, label }) {
     const observer = new IntersectionObserver(
       (entries) => {
         const first = entries[0];
-        if (!first?.isIntersecting) {
+        if (!first?.isIntersecting || hasStartedRef.current) {
           return;
         }
+        hasStartedRef.current = true;
 
         const start = performance.now();
-        const duration = 1200;
+        const duration = Math.max(700, value * 18);
 
         const tick = (now) => {
           const progress = Math.min(1, (now - start) / duration);
@@ -68,7 +69,7 @@ function Counter({ value, suffix, label }) {
         rafId = requestAnimationFrame(tick);
         observer.disconnect();
       },
-      { threshold: 0.25 }
+      { threshold: 0.25, rootMargin: "0px 0px -12% 0px" }
     );
 
     observer.observe(node);
@@ -77,11 +78,11 @@ function Counter({ value, suffix, label }) {
       observer.disconnect();
       cancelAnimationFrame(rafId);
     };
-  }, [value]);
+  }, [reduceMotion, value]);
 
   return (
-    <div ref={rootRef} className="surface-card px-5 py-6 text-center">
-      <p className="text-3xl font-black text-white">
+    <div ref={rootRef} className="surface-card px-4 py-5 text-center sm:px-5 sm:py-6">
+      <p className="text-2xl font-black text-white sm:text-3xl">
         {display}
         {suffix}
       </p>
@@ -113,7 +114,7 @@ export default function About() {
           </p>
         </motion.div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {highlights.map((item, index) => (
             <motion.article
               key={item.title}
@@ -121,17 +122,23 @@ export default function About() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.5, delay: index * 0.08 }}
-              className="surface-card p-6"
+              className="surface-card h-full p-5 sm:p-6"
             >
-              <h3 className="text-lg font-semibold text-white">{item.title}</h3>
+              <h3 className="text-base font-semibold text-white sm:text-lg">{item.title}</h3>
               <p className="mt-3 text-sm leading-7 text-slate-300">{item.body}</p>
             </motion.article>
           ))}
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((item) => (
-            <Counter key={item.label} value={item.value} suffix={item.suffix} label={item.label} />
+            <Counter
+              key={item.label}
+              value={item.value}
+              suffix={item.suffix}
+              label={item.label}
+              reduceMotion={Boolean(reduceMotion)}
+            />
           ))}
         </div>
       </div>

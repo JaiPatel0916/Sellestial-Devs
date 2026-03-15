@@ -2,12 +2,12 @@
 
 const VISITOR_KEY = "sellestials_visitor_id";
 const TRACK_KEY_PREFIX = "sellestials_track_";
-const TRACK_DEDUPE_MS = 15000;
+const TRACK_DEDUPE_MS = 150000; 
 const inFlightTrackKeys = new Set();
 
 const generateId = () => {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
+  if (typeof window !== "undefined" && window.crypto?.randomUUID) {
+    return window.crypto.randomUUID();
   }
 
   return `v_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;

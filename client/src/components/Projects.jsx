@@ -1,42 +1,47 @@
 import { motion, useReducedMotion } from "framer-motion";
+import project1Image from "../assets/Project1.png";
+import project2Image from "../assets/Project2.png";
+import project3Image from "../assets/Project3.png";
 
 const projectCards = [
   {
-    image: new URL("../assets/Project1.png", import.meta.url).href,
+    image: project1Image,
     title: "Apna Kabadi Wala",
     description:
       "Lead generation website with clear booking flow, service proof, and action-first mobile UX.",
     link: "https://apnakabadiwala.com/",
-    tech: ["React", "Performance", "SEO"],
+    external: true,
   },
   {
-    image: new URL("../assets/Project2.png", import.meta.url).href,
+    image: project2Image,
     title: "Dr. Shiv Clinic",
     description:
       "Healthcare site focused on appointment intent, trust signals, and local search visibility.",
     link: "https://drshivclinic.netlify.app/",
-    tech: ["Responsive", "Branding", "Conversion"],
+    external: true,
   },
   {
-    image: new URL("../assets/Project3.jpg", import.meta.url).href,
+    image: project3Image,
     title: "Next Launch",
     description:
       "New production build in progress with richer product storytelling and dynamic content sections.",
     link: "#contact",
-    tech: ["Parallax", "Storytelling", "UI Motion"],
+    external: false,
   },
 ];
 
-function isExternal(url) {
-  return url.startsWith("http://") || url.startsWith("https://");
-}
+const CARD_VIEWPORT = { once: true, amount: 0.22, margin: "0px 0px -10% 0px" };
 
 export default function Projects() {
   const reduceMotion = useReducedMotion();
 
   return (
     <section id="portfolio" className="section-shell relative px-6 py-8 md:px-12 lg:px-24">
-      <div className="parallax-layer absolute right-8 top-20 h-60 w-60 rounded-full bg-emerald-300/15 blur-3xl" data-parallax="0.1" aria-hidden />
+      <div
+        className="parallax-layer absolute right-2 top-20 h-40 w-40 rounded-full bg-emerald-300/15 blur-3xl sm:right-8 sm:h-56 sm:w-56 lg:h-60 lg:w-60"
+        data-parallax="0.1"
+        aria-hidden
+      />
 
       <div className="relative mx-auto max-w-7xl">
         <motion.div
@@ -44,7 +49,7 @@ export default function Projects() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6 }}
-          className="mb-10 flex flex-wrap items-end justify-between gap-5"
+          className="mb-10 flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"
         >
           <div className="max-w-3xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200">Portfolio</p>
@@ -55,24 +60,28 @@ export default function Projects() {
           </div>
           <a
             href="#contact"
-            className="rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/10"
+            className="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/10 sm:w-auto"
           >
             Discuss your project
           </a>
         </motion.div>
 
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
           {projectCards.map((project, index) => {
-            const card = (
-              <motion.article
+            return (
+              <motion.a
                 key={project.title}
+                href={project.link}
+                target={project.external ? "_blank" : undefined}
+                rel={project.external ? "noopener noreferrer" : undefined}
+                aria-label={`Open ${project.title}`}
                 initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={CARD_VIEWPORT}
                 transition={{ duration: 0.55, delay: index * 0.08 }}
-                className="surface-card group overflow-hidden"
+                className="surface-card group block h-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"
               >
-                <div className="relative overflow-hidden">
+                <div className="relative aspect-[16/10] overflow-hidden sm:aspect-[16/9]">
                   <img
                     src={project.image}
                     alt={`${project.title} project preview`}
@@ -80,53 +89,27 @@ export default function Projects() {
                     decoding="async"
                     width="1200"
                     height="700"
-                    className="h-56 w-full object-cover transition duration-700 group-hover:scale-105"
+                    sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 92vw"
+                    className={`h-full w-full object-cover transition duration-700 ${
+                      reduceMotion ? "" : "group-hover:scale-105"
+                    }`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" aria-hidden />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"
+                    aria-hidden
+                  />
                 </div>
 
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold text-white">{project.title}</h3>
+                <div className="p-5 sm:p-6">
+                  <h3 className="text-lg font-semibold text-white sm:text-xl">{project.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-slate-300">{project.description}</p>
-
-                  <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
-                    {project.tech.map((tag) => (
-                      <li
-                        key={tag}
-                        className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-medium uppercase tracking-[0.1em] text-slate-200"
-                      >
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
 
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-200">
                     View project
                     <span aria-hidden>-&gt;</span>
                   </span>
                 </div>
-              </motion.article>
-            );
-
-            if (isExternal(project.link)) {
-              return (
-                <a
-                  key={project.title}
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Open ${project.title}`}
-                  className="block"
-                >
-                  {card}
-                </a>
-              );
-            }
-
-            return (
-              <a key={project.title} href={project.link} className="block" aria-label={`Open ${project.title}`}>
-                {card}
-              </a>
+              </motion.a>
             );
           })}
         </div>
