@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import ServiceModal from "./ServiceModal";
 
 const services = [
@@ -63,19 +63,27 @@ const services = [
   },
 ];
 
+const INTRO_VIEWPORT = { once: true, amount: 0.28, margin: "0px 0px -8% 0px" };
+const CARD_VIEWPORT = { once: true, amount: 0.22, margin: "0px 0px -10% 0px" };
+
 export default function Services() {
   const reduceMotion = useReducedMotion();
   const [selected, setSelected] = useState(null);
+  const handleCloseModal = useCallback(() => setSelected(null), []);
 
   return (
     <section id="services" className="section-shell relative px-6 py-8 md:px-12 lg:px-24">
-      <div className="parallax-layer absolute left-8 top-16 h-52 w-52 rounded-full bg-cyan-300/12 blur-3xl" data-parallax="0.08" aria-hidden />
+      <div
+        className="parallax-layer absolute left-2 top-16 h-40 w-40 rounded-full bg-cyan-300/12 blur-3xl sm:left-8 sm:h-52 sm:w-52"
+        data-parallax="0.08"
+        aria-hidden
+      />
 
       <div className="relative mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={INTRO_VIEWPORT}
           transition={{ duration: 0.6 }}
           className="mb-10 max-w-3xl"
         >
@@ -86,28 +94,29 @@ export default function Services() {
           </p>
         </motion.div>
 
-        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Sellestial Devs services">
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Sellestial Devs services">
           {services.map((service, index) => (
             <motion.li
               key={service.id}
               initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, delay: index * 0.07 }}
+              viewport={CARD_VIEWPORT}
+              transition={{ duration: 0.5, delay: index * 0.06 }}
               className="list-none"
             >
-              <article className="surface-card flex h-full flex-col p-6">
-                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-200/30 bg-cyan-300/12 text-xs font-bold text-cyan-100">
+              <article className="surface-card flex h-full flex-col p-5 sm:p-6">
+                <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-200/30 bg-cyan-300/12 text-[11px] font-bold text-cyan-100 sm:h-12 sm:w-12 sm:text-xs">
                   {service.icon}
                 </div>
 
-                <h3 className="text-xl font-semibold text-white">{service.title}</h3>
+                <h3 className="text-lg font-semibold text-white sm:text-xl">{service.title}</h3>
                 <p className="mt-3 flex-1 text-sm leading-7 text-slate-300">{service.subtitle}</p>
 
                 <button
                   type="button"
                   onClick={() => setSelected(service)}
-                  className="mt-6 inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 sm:w-auto"
+                  aria-label={`Learn more about ${service.title}`}
                 >
                   Learn more
                 </button>
@@ -117,7 +126,7 @@ export default function Services() {
         </ul>
       </div>
 
-      <ServiceModal open={Boolean(selected)} service={selected} onClose={() => setSelected(null)} />
+      <ServiceModal open={Boolean(selected)} service={selected} onClose={handleCloseModal} />
     </section>
   );
 }
