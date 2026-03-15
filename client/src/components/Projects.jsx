@@ -7,7 +7,6 @@ const projectCards = [
     description:
       "Lead generation website with clear booking flow, service proof, and action-first mobile UX.",
     link: "https://apnakabadiwala.com/",
-    tech: ["React", "Performance", "SEO"],
   },
   {
     image: new URL("../assets/Project2.png", import.meta.url).href,
@@ -15,15 +14,13 @@ const projectCards = [
     description:
       "Healthcare site focused on appointment intent, trust signals, and local search visibility.",
     link: "https://drshivclinic.netlify.app/",
-    tech: ["Responsive", "Branding", "Conversion"],
   },
   {
-    image: new URL("../assets/Project3.jpg", import.meta.url).href,
+    image: new URL("../assets/Project3.png", import.meta.url).href,
     title: "Next Launch",
     description:
       "New production build in progress with richer product storytelling and dynamic content sections.",
     link: "#contact",
-    tech: ["Parallax", "Storytelling", "UI Motion"],
   },
 ];
 
@@ -88,17 +85,6 @@ export default function Projects() {
                 <div className="p-6">
                   <h3 className="text-xl font-semibold text-white">{project.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-slate-300">{project.description}</p>
-
-                  <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
-                    {project.tech.map((tag) => (
-                      <li
-                        key={tag}
-                        className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-medium uppercase tracking-[0.1em] text-slate-200"
-                      >
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
 
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-200">
                     View project

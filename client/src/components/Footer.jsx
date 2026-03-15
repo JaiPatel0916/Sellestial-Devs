@@ -88,8 +88,8 @@ export default function Footer() {
           </p>
           <p className="mt-1 text-sm text-slate-300">
             Phone:{" "}
-            <a href="tel:+918605774802" className="hover:text-white">
-              +91 86057 74802
+            <a href="tel:+917588021308" className="hover:text-white">
+              +91 75880 21308
             </a>
           </p>
         </div>

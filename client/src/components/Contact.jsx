@@ -58,7 +58,7 @@ export default function Contact() {
     url: "https://www.sellestials.com/",
     areaServed: "IN",
     email: "sellestialdevs@gmail.com",
-    telephone: "+91-86057-74802",
+    telephone: "+91-75880-21308",
   };
 
   return (
@@ -172,8 +172,8 @@ export default function Contact() {
             <p className="mt-3 text-sm text-slate-300">Prefer a direct conversation? Reach us here.</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-100">
               <li>
-                <a href="tel:+918605774802" className="underline-offset-2 hover:underline">
-                  +91 86057 74802
+                <a href="tel:+917588021308" className="underline-offset-2 hover:underline">
+                  +91 75880 21308
                 </a>
               </li>
               <li>

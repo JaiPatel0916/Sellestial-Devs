@@ -186,6 +186,7 @@ function AppShell({
 }) {
   const location = useLocation();
   const isAdminRoute = isAdminPanelPath(location.pathname);
+  const showPreloader = isPreloaderVisible && !isAdminRoute;
 
   useEffect(() => {
     if (isAdminRoute && isPreloaderVisible) {
@@ -210,7 +211,7 @@ function AppShell({
         <ContactModal />
       </div>
 
-      {isPreloaderVisible && !isAdminRoute ? (
+      {showPreloader ? (
         <ParticleTextEffect
           words={["SellestialDevs", "Welcomes You"]}
           fullscreen
@@ -226,6 +227,17 @@ function AppShell({
             isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
         />
+      ) : null}
+
+      {showPreloader && !isPreloaderFading ? (
+        <button
+          type="button"
+          onClick={() => handlePreloaderComplete()}
+          className="fixed right-5 top-5 z-[4100] rounded-lg border border-white/20 bg-slate-950/70 px-3 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-slate-100 backdrop-blur transition hover:bg-slate-900/85 focus:outline-none focus:ring-2 focus:ring-cyan-300/70"
+          aria-label="Skip preloader"
+        >
+          Skip
+        </button>
       ) : null}
     </>
   );
