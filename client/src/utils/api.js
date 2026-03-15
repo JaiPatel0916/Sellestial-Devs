@@ -4,12 +4,13 @@ const normalizeBase = (value = "/api") =>
     .replace(/\/+$/, "");
 
 const configuredApiBase = normalizeBase(import.meta.env.VITE_API_BASE_URL || "/api");
+const isConfiguredBaseAbsolute = /^https?:\/\//i.test(configuredApiBase);
 const shouldUseSameOriginApi =
   typeof window !== "undefined" &&
   window.location.hostname.startsWith("sellestial-devs") &&
   window.location.hostname.endsWith(".vercel.app");
 
-const API_BASE = shouldUseSameOriginApi ? "/api" : configuredApiBase;
+const API_BASE = shouldUseSameOriginApi && !isConfiguredBaseAbsolute ? "/api" : configuredApiBase;
 
 const toJson = async (response) => {
   try {
