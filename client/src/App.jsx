@@ -66,7 +66,7 @@ function RouteMeta() {
 
     const canonicalHref =
       location.pathname === "/"
-        ? "https://www.sellestials.com/"
+        ? "https://www.sellestial.dev/"
         : `https://www.sellestials.com${location.pathname}`;
 
     let canonical = document.querySelector('link[rel="canonical"]');
@@ -227,9 +227,8 @@ function AppShell({
           maxSettleWaitMs={800}
           showInstructions={false}
           onComplete={handlePreloaderComplete}
-          className={`fixed inset-0 z-[4000] transition-opacity duration-700 ${
-            isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
-          }`}
+          className={`fixed inset-0 z-[4000] transition-opacity duration-700 ${isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
+            }`}
         />
       ) : null}
 

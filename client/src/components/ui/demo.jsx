@@ -129,6 +129,7 @@ export default function AdminPanel() {
 
   const handleLogin = async (event) => {
     event.preventDefault();
+    
     setLoginError(null);
     setNotice(null);
 
