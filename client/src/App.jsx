@@ -187,6 +187,12 @@ function AppShell({
   const location = useLocation();
   const isAdminRoute = isAdminPanelPath(location.pathname);
 
+  useEffect(() => {
+    if (isAdminRoute && isPreloaderVisible) {
+      handlePreloaderComplete({ immediate: true });
+    }
+  }, [isAdminRoute, isPreloaderVisible, handlePreloaderComplete]);
+
   return (
     <>
       <RouteMeta />
@@ -200,11 +206,11 @@ function AppShell({
 
         {!isAdminRoute ? <GooeyNavbar links={navLinks} /> : null}
         <AppRoutes />
-        <Footer />
+        {!isAdminRoute ? <Footer /> : null}
         <ContactModal />
       </div>
 
-      {isPreloaderVisible ? (
+      {isPreloaderVisible && !isAdminRoute ? (
         <ParticleTextEffect
           words={["SellestialDevs", "Welcomes You"]}
           fullscreen
@@ -243,7 +249,19 @@ export default function App() {
     []
   );
 
-  const handlePreloaderComplete = useCallback(() => {
+  const handlePreloaderComplete = useCallback((options = {}) => {
+    const immediate = options.immediate === true;
+
+    if (immediate) {
+      if (preloaderTimeoutRef.current) {
+        window.clearTimeout(preloaderTimeoutRef.current);
+        preloaderTimeoutRef.current = undefined;
+      }
+      setIsPreloaderFading(false);
+      setIsPreloaderVisible(false);
+      return;
+    }
+
     if (preloaderTimeoutRef.current) {
       return;
     }
