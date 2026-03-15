@@ -133,7 +133,7 @@ export default function Pricing() {
   );
 
   return (
-    <section id="pricing" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+    <section id="pricing" className="section-shell relative px-6 py-8 md:px-12 lg:px-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogSchema) }} />
 
       <div className="parallax-layer absolute right-0 top-24 h-56 w-56 rounded-full bg-amber-300/12 blur-3xl" data-parallax="0.1" aria-hidden />
