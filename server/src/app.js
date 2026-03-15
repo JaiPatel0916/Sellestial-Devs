@@ -10,6 +10,8 @@ import { errorHandler, notFound } from "./middleware/errorHandler.js";
 const DEFAULT_ALLOWED_ORIGINS = [
   "http://localhost:5173",
   "https://sellestial-devs.vercel.app",
+  "https://sellestial.dev",
+  "https://www.sellestial.dev",
 ];
 const FRONTEND_VERCEL_HOST_PREFIX = "https://sellestial-devs";
 const VERCEL_HOST_SUFFIX = ".vercel.app";

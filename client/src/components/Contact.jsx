@@ -10,7 +10,7 @@ const ORG_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: "Sellestial Devs",
-  url: "https://www.sellestials.com/",
+  url: "https://www.sellestial.dev/",
   areaServed: "IN",
   email: "sellestialdevs@gmail.com",
   telephone: "+91-75880-21308",
@@ -98,11 +98,10 @@ export default function Contact() {
 
           {status ? (
             <div
-              className={`mt-5 rounded-lg border px-4 py-3 text-sm ${
-                status.type === "error"
+              className={`mt-5 rounded-lg border px-4 py-3 text-sm ${status.type === "error"
                   ? "border-rose-300/30 bg-rose-300/10 text-rose-100"
                   : "border-emerald-300/30 bg-emerald-300/10 text-emerald-100"
-              }`}
+                }`}
             >
               {status.message}
             </div>
