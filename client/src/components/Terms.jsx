@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-
 const LAST_UPDATED = "March 6, 2026";
 
 const sections = [
@@ -35,38 +33,24 @@ const sections = [
   },
 ];
 
+const SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "TermsOfService",
+  name: "Sellestial Devs Terms and Conditions",
+  dateModified: "2026-03-06",
+  url: "https://www.sellestials.com/terms",
+  provider: {
+    "@type": "Organization",
+    name: "Sellestial Devs",
+    url: "https://www.sellestials.com/",
+  },
+};
+const SCHEMA_JSON = JSON.stringify(SCHEMA);
+
 export default function Terms() {
-  useEffect(() => {
-    document.title = "Terms and Conditions | Sellestial Devs";
-
-    let description = document.querySelector('meta[name="description"]');
-    if (!description) {
-      description = document.createElement("meta");
-      description.setAttribute("name", "description");
-      document.head.appendChild(description);
-    }
-    description.setAttribute(
-      "content",
-      "Terms and conditions for Sellestial Devs services including scope, payments, ownership, SEO disclaimer, and liability policy."
-    );
-  }, []);
-
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "TermsOfService",
-    name: "Sellestial Devs Terms and Conditions",
-    dateModified: "2026-03-06",
-    url: "https://www.sellestials.com/terms",
-    provider: {
-      "@type": "Organization",
-      name: "Sellestial Devs",
-      url: "https://www.sellestials.com/",
-    },
-  };
-
   return (
     <main className="relative min-h-screen px-6 pb-20 pt-36 md:px-12 lg:px-24" aria-labelledby="terms-heading">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SCHEMA_JSON }} />
 
       <div className="mx-auto max-w-5xl">
         <h1 id="terms-heading" className="section-title text-white">
@@ -74,24 +58,24 @@ export default function Terms() {
         </h1>
         <p className="section-copy mt-4">Last updated: {LAST_UPDATED}</p>
 
-        <div className="surface-card mt-8 p-6">
+        <div className="surface-card mt-8 p-5 sm:p-6">
           <p className="text-sm leading-7 text-slate-200">
             These terms govern the use of Sellestial Devs services. By starting a project with us, you
             agree to these terms unless a separate signed agreement overrides specific sections.
           </p>
         </div>
 
-        <section className="mt-8 space-y-4">
+        <section className="mt-8 grid gap-4 lg:grid-cols-2">
           {sections.map((section) => (
-            <article key={section.id} id={section.id} className="surface-card p-6">
-              <h2 className="text-lg font-semibold text-white">{section.title}</h2>
+            <article key={section.id} id={section.id} className="surface-card h-full p-5 sm:p-6">
+              <h2 className="text-base font-semibold text-white sm:text-lg">{section.title}</h2>
               <p className="mt-3 text-sm leading-7 text-slate-300">{section.body}</p>
             </article>
           ))}
         </section>
 
         <div className="mt-10 flex flex-wrap items-center gap-4 text-sm text-slate-300">
-          <a href="/" className="rounded-lg border border-white/15 bg-white/5 px-4 py-2 hover:bg-white/10">
+          <a href="/" className="w-full rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-center hover:bg-white/10 sm:w-auto">
             Back to Home
           </a>
           <a href="mailto:sellestialdevs@gmail.com" className="underline-offset-2 hover:underline">

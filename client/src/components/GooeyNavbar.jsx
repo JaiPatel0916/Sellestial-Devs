@@ -149,7 +149,7 @@ export default function GooeyNavbar({ links = [] }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-[1200] px-4 pt-4">
-      <div className="mx-auto max-w-8xl pointer-events-none">
+      <div className="mx-auto max-w-7xl pointer-events-none">
         <nav
           id="site-nav"
           role="navigation"

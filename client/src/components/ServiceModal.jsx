@@ -19,10 +19,11 @@ export default function ServiceModal({ open, onClose, service }) {
     };
 
     window.addEventListener("keydown", onKeyDown);
-    setTimeout(() => dialogRef.current?.focus(), 0);
+    const rafId = window.requestAnimationFrame(() => dialogRef.current?.focus());
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      window.cancelAnimationFrame(rafId);
       document.body.style.overflow = previousOverflow;
     };
   }, [open, onClose]);
@@ -33,7 +34,7 @@ export default function ServiceModal({ open, onClose, service }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[2200] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[2200] flex items-end justify-center p-3 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="service-modal-title"
@@ -47,7 +48,7 @@ export default function ServiceModal({ open, onClose, service }) {
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="surface-card relative z-10 w-full max-w-2xl p-6 text-white outline-none md:p-8"
+        className="surface-card relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto p-5 text-white outline-none overscroll-contain sm:p-6 md:p-8"
       >
         <button
           type="button"
@@ -86,7 +87,7 @@ export default function ServiceModal({ open, onClose, service }) {
               contact?.scrollIntoView({ behavior: "smooth" });
             }
           }}
-          className="mt-6 inline-flex rounded-lg bg-gradient-to-r from-cyan-300 to-emerald-300 px-4 py-2 text-sm font-bold uppercase tracking-[0.1em] text-slate-900"
+          className="mt-6 inline-flex w-full justify-center rounded-lg bg-gradient-to-r from-cyan-300 to-emerald-300 px-4 py-2 text-sm font-bold uppercase tracking-[0.1em] text-slate-900 sm:w-auto"
         >
           Contact Us
         </a>
