@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { adminApiPath } from "@/config/routes";
 import { apiRequest } from "@/utils/api";
 
 const TABS = [
@@ -176,7 +177,7 @@ export default function AdminPanel() {
     }
     setSectionBusy("pricing", true);
     try {
-      const data = await apiRequest("/admin/pricing", { auth: true });
+      const data = await apiRequest(adminApiPath("/pricing"), { auth: true });
       setPricing(data?.plans || []);
     } catch (error) {
       setNotice({ type: "error", message: error.message || "Failed to load pricing." });
@@ -191,7 +192,7 @@ export default function AdminPanel() {
     }
     setSectionBusy("promos", true);
     try {
-      const data = await apiRequest("/admin/promocodes", { auth: true });
+      const data = await apiRequest(adminApiPath("/promocodes"), { auth: true });
       setPromos(data?.promos || []);
     } catch (error) {
       setNotice({ type: "error", message: error.message || "Failed to load promo codes." });
@@ -214,8 +215,8 @@ export default function AdminPanel() {
     setSectionBusy("visitors", true);
     try {
       const [stats, list] = await Promise.all([
-        apiRequest("/admin/visitors/stats", { auth: true }),
-        apiRequest("/admin/visitors?limit=20", { auth: true }),
+        apiRequest(adminApiPath("/visitors/stats"), { auth: true }),
+        apiRequest(adminApiPath("/visitors?limit=20"), { auth: true }),
       ]);
       setVisitorStats(stats || null);
       setVisitors(list?.visitors || []);
@@ -235,7 +236,7 @@ export default function AdminPanel() {
 
     setSectionBusy("visitorsMore", true);
     try {
-      const list = await apiRequest(`/admin/visitors?limit=20&cursor=${visitorCursor}`, { auth: true });
+      const list = await apiRequest(adminApiPath(`/visitors?limit=20&cursor=${visitorCursor}`), { auth: true });
       const nextItems = list?.visitors || [];
       setVisitors((prev) => {
         const existing = new Set(prev.map((item) => item.id || item._id));
@@ -274,7 +275,7 @@ export default function AdminPanel() {
     }
     setSectionBusy("contacts", true);
     try {
-      const data = await apiRequest("/admin/contacts?limit=40", { auth: true });
+      const data = await apiRequest(adminApiPath("/contacts?limit=40"), { auth: true });
       setContacts(data?.contacts || []);
     } catch (error) {
       setNotice({ type: "error", message: error.message || "Failed to load contacts." });
@@ -396,14 +397,14 @@ export default function AdminPanel() {
     setSectionBusy("pricingAction", true);
     try {
       if (editingPricingId) {
-        await apiRequest(`/admin/pricing/${editingPricingId}`, {
+        await apiRequest(adminApiPath(`/pricing/${editingPricingId}`), {
           method: "PUT",
           auth: true,
           body: payload,
         });
         setNotice({ type: "success", message: "Pricing plan updated." });
       } else {
-        await apiRequest("/admin/pricing", {
+        await apiRequest(adminApiPath("/pricing"), {
           method: "POST",
           auth: true,
           body: payload,
@@ -438,7 +439,7 @@ export default function AdminPanel() {
   const deletePricing = async (planId) => {
     setSectionBusy("pricingDelete", true);
     try {
-      await apiRequest(`/admin/pricing/${planId}`, { method: "DELETE", auth: true });
+      await apiRequest(adminApiPath(`/pricing/${planId}`), { method: "DELETE", auth: true });
       setNotice({ type: "success", message: "Pricing plan removed." });
       fetchPricing();
     } catch (error) {
@@ -467,14 +468,14 @@ export default function AdminPanel() {
     setSectionBusy("promoAction", true);
     try {
       if (editingPromoId) {
-        await apiRequest(`/admin/promocodes/${editingPromoId}`, {
+        await apiRequest(adminApiPath(`/promocodes/${editingPromoId}`), {
           method: "PATCH",
           auth: true,
           body: payload,
         });
         setNotice({ type: "success", message: "Promo code updated." });
       } else {
-        await apiRequest("/admin/promocodes", {
+        await apiRequest(adminApiPath("/promocodes"), {
           method: "POST",
           auth: true,
           body: payload,
@@ -509,7 +510,7 @@ export default function AdminPanel() {
   const deletePromo = async (promoId) => {
     setSectionBusy("promoDelete", true);
     try {
-      await apiRequest(`/admin/promocodes/${promoId}`, { method: "DELETE", auth: true });
+      await apiRequest(adminApiPath(`/promocodes/${promoId}`), { method: "DELETE", auth: true });
       setNotice({ type: "success", message: "Promo code removed." });
       fetchPromos();
     } catch (error) {
@@ -531,7 +532,7 @@ export default function AdminPanel() {
   const updateContactStatus = async (contactId, status) => {
     setSectionBusy("contactUpdate", true);
     try {
-      await apiRequest(`/admin/contacts/${contactId}`, {
+      await apiRequest(adminApiPath(`/contacts/${contactId}`), {
         method: "PATCH",
         auth: true,
         body: { status },
@@ -1255,3 +1256,4 @@ export default function AdminPanel() {
     </section>
   );
 }
+

@@ -7,11 +7,13 @@ import ContactModal from "./components/ContactModal";
 import Footer from "./components/Footer";
 import GooeyNavbar from "./components/GooeyNavbar";
 import LandingPage from "./components/LandingPage";
+import NotFound from "./components/NotFound";
 import Pricing from "./components/Pricing";
 import Projects from "./components/Projects";
 import Services from "./components/Services";
 import { ParticleTextEffect } from "@/components/ui/particle-text-effect";
 import AdminPanel from "@/components/ui/demo";
+import { ADMIN_PANEL_PATH, isAdminPanelPath } from "@/config/routes";
 import { ContactModalProvider } from "./context/ContactModalContext";
 import useLenis from "./utils/useLenis";
 import useParallax from "./utils/useParallax";
@@ -36,17 +38,22 @@ const PAGE_META = {
     description:
       "Learn how Sellestial Devs handles contact data, analytics data, security, and privacy rights.",
   },
-  "/admin": {
+  [ADMIN_PANEL_PATH]: {
     title: "Admin Panel | Sellestial Devs",
     description: "Manage pricing, promo codes, visitors, and contact requests for Sellestial Devs.",
   },
+};
+
+const NOT_FOUND_META = {
+  title: "404 | Sellestial Devs",
+  description: "The requested page does not exist.",
 };
 
 function RouteMeta() {
   const location = useLocation();
 
   useEffect(() => {
-    const current = PAGE_META[location.pathname] || PAGE_META["/"];
+    const current = PAGE_META[location.pathname] || NOT_FOUND_META;
     document.title = current.title;
 
     let desc = document.querySelector('meta[name="description"]');
@@ -163,7 +170,8 @@ function AppRoutes() {
           <Route path="/" element={<Home />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/admin" element={<AdminPanel />} />
+          <Route path={ADMIN_PANEL_PATH} element={<AdminPanel />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </main>
@@ -177,7 +185,7 @@ function AppShell({
   handlePreloaderComplete,
 }) {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith("/admin");
+  const isAdminRoute = isAdminPanelPath(location.pathname);
 
   return (
     <>

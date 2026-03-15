@@ -24,11 +24,22 @@ const getRequestIp = (req) => {
   return normalizeIp(req.ip);
 };
 
+const getAdminPanelPath = () => {
+  const raw = String(process.env.ADMIN_PANEL_PATH || "/admin-rishi-jai-qwerty").trim();
+  if (!raw) {
+    return "/admin-rishi-jai-qwerty";
+  }
+  return raw.startsWith("/") ? raw : `/${raw}`;
+};
+
 export const trackVisitor = asyncHandler(async (req, res) => {
   const ip = getRequestIp(req);
   const ipHash = hashIp(ip, process.env.IP_HASH_SALT || "");
   const path = req.body.path || "";
-  const isAdminPath = typeof path === "string" && path.startsWith("/admin");
+  const adminPanelPath = getAdminPanelPath();
+  const isAdminPath =
+    typeof path === "string" &&
+    (path === adminPanelPath || path.startsWith(`${adminPanelPath}/`));
   const dedupeWindowMs = Number(process.env.VISITOR_DEDUPE_WINDOW_MS || 15000);
   const dedupeSince = new Date(Date.now() - dedupeWindowMs);
 
