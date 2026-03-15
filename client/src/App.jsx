@@ -186,13 +186,17 @@ function AppShell({
 }) {
   const location = useLocation();
   const isAdminRoute = isAdminPanelPath(location.pathname);
-  const showPreloader = isPreloaderVisible && !isAdminRoute;
+  const isKnownPublicRoute =
+    location.pathname === "/" || location.pathname === "/terms" || location.pathname === "/privacy";
+  const isNotFoundRoute = !isAdminRoute && !isKnownPublicRoute;
+  const shouldSkipPreloader = isAdminRoute || isNotFoundRoute;
+  const showPreloader = isPreloaderVisible && !shouldSkipPreloader;
 
   useEffect(() => {
-    if (isAdminRoute && isPreloaderVisible) {
+    if (shouldSkipPreloader && isPreloaderVisible) {
       handlePreloaderComplete({ immediate: true });
     }
-  }, [isAdminRoute, isPreloaderVisible, handlePreloaderComplete]);
+  }, [shouldSkipPreloader, isPreloaderVisible, handlePreloaderComplete]);
 
   return (
     <>

@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -25,9 +26,43 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleQuickNav = (href) => (event) => {
+    event.preventDefault();
+
+    if (href === "/") {
+      if (location.pathname !== "/") {
+        navigate("/");
+      } else if (window.__lenisScrollTo) {
+        window.__lenisScrollTo(0, { duration: 0.85 });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+
+    if (href.startsWith("#")) {
+      if (location.pathname !== "/") {
+        navigate("/", { state: { scrollTo: href } });
+        return;
+      }
+
+      const target = document.querySelector(href);
+      if (target && window.__lenisScrollTo) {
+        window.__lenisScrollTo(target, { duration: 0.85 });
+      } else {
+        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+
+    navigate(href);
+  };
 
   return (
-    <footer className="relative mt-20 border-t border-white/10 px-6 pb-10 pt-12 md:px-12 lg:px-24">
+    <footer className="relative mt-10 border-t border-white/10 px-6 pb-10 pt-8 md:px-12 lg:px-24">
       <motion.div
         initial={{ opacity: 0, y: reduceMotion ? 0 : 22 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -60,7 +95,7 @@ export default function Footer() {
           <ul className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-2 md:grid-cols-1">
             {quickLinks.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="transition hover:text-white">
+                <a href={link.href} onClick={handleQuickNav(link.href)} className="transition hover:text-white">
                   {link.label}
                 </a>
               </li>
@@ -72,14 +107,14 @@ export default function Footer() {
           <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-200">Legal</h3>
           <ul className="mt-4 space-y-2 text-sm text-slate-300">
             <li>
-              <a href="/privacy" className="transition hover:text-white">
+              <Link to="/privacy" className="transition hover:text-white">
                 Privacy Policy
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="/terms" className="transition hover:text-white">
+              <Link to="/terms" className="transition hover:text-white">
                 Terms and Conditions
-              </a>
+              </Link>
             </li>
           </ul>
 
