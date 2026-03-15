@@ -1,27 +1,11 @@
-import { createServer } from "../src/app.js";
+import app, { buildAllowedOrigins, isOriginAllowed, normalizeOrigin } from "../src/app.js";
 import { connectDb } from "../src/config/db.js";
 
-const DEFAULT_ALLOWED_ORIGINS = [
-  "http://localhost:5173",
-  "https://sellestial-devs.vercel.app",
-];
-
-const normalizeOrigin = (value = "") =>
-  String(value)
-    .trim()
-    .replace(/\/+$/, "");
-
-const allowedOrigins = new Set([
-  ...DEFAULT_ALLOWED_ORIGINS,
-  ...(process.env.CORS_ORIGIN || "")
-    .split(",")
-    .map((origin) => normalizeOrigin(origin))
-    .filter(Boolean),
-]);
+const allowedOrigins = buildAllowedOrigins();
 
 const appendCorsHeaders = (req, res) => {
   const requestOrigin = normalizeOrigin(req.headers.origin || "");
-  if (!requestOrigin || !allowedOrigins.has(requestOrigin)) {
+  if (!requestOrigin || !isOriginAllowed(requestOrigin, allowedOrigins)) {
     return;
   }
 
@@ -36,15 +20,6 @@ const isHealthRequest = (url = "") => {
   const path = String(url || "").split("?")[0];
   return path === "/health" || path === "/api/health";
 };
-
-let app;
-let appInitError;
-
-try {
-  app = createServer();
-} catch (error) {
-  appInitError = error;
-}
 
 let dbReadyPromise;
 
@@ -61,10 +36,6 @@ const ensureDbConnection = async () => {
 
 export default async function handler(req, res) {
   try {
-    if (appInitError) {
-      throw appInitError;
-    }
-
     if (req.method !== "OPTIONS" && !isHealthRequest(req.url)) {
       await ensureDbConnection();
     }
