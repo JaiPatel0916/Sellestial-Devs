@@ -1,4 +1,4 @@
-﻿import crypto from "crypto";
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
 const getSecrets = () => ({
@@ -52,14 +52,14 @@ export const hashToken = (token) => crypto.createHash("sha256").update(token).di
 export const getAccessCookieOptions = () => ({
   httpOnly: true,
   secure: isProduction(),
-  sameSite: "lax",
+  sameSite: isProduction() ? "none" : "lax",
   maxAge: 15 * 60 * 1000,
 });
 
 export const getRefreshCookieOptions = () => ({
   httpOnly: true,
   secure: isProduction(),
-  sameSite: "lax",
+  sameSite: isProduction() ? "none" : "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000,
   path: "/api/auth",
 });
