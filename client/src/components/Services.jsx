@@ -68,7 +68,7 @@ export default function Services() {
   const [selected, setSelected] = useState(null);
 
   return (
-    <section id="services" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+    <section id="services" className="section-shell relative px-6 py-8 md:px-12 lg:px-24">
       <div className="parallax-layer absolute left-8 top-16 h-52 w-52 rounded-full bg-cyan-300/12 blur-3xl" data-parallax="0.08" aria-hidden />
 
       <div className="relative mx-auto max-w-7xl">
