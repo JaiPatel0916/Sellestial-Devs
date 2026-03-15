@@ -24,7 +24,7 @@ export default function LandingPage() {
       ref={rootRef}
       id="home"
       aria-labelledby="hero-heading"
-      className="hero-noise relative flex min-h-screen items-center overflow-hidden px-6 pb-16 pt-40 md:px-12 lg:px-24"
+      className="hero-noise relative flex min-h-screen items-center overflow-hidden px-6 pb-16 md:pt-10 md:px-12 lg:px-24"
     >
       <motion.div
         className="parallax-layer glow-ring absolute -left-24 top-28 h-80 w-80 rounded-full bg-cyan-300/30"

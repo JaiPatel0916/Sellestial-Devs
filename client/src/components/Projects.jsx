@@ -35,7 +35,7 @@ export default function Projects() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="portfolio" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+    <section id="portfolio" className="section-shell relative px-6 py-8 md:px-12 lg:px-24">
       <div className="parallax-layer absolute right-8 top-20 h-60 w-60 rounded-full bg-emerald-300/15 blur-3xl" data-parallax="0.1" aria-hidden />
 
       <div className="relative mx-auto max-w-7xl">

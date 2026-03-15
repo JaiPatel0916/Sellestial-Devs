@@ -94,7 +94,7 @@ export default function About() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="about" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+    <section id="about" className="section-shell relative px-6 py-6 md:px-12 lg:px-24">
       <div className="parallax-layer absolute inset-x-0 top-10 mx-auto h-44 max-w-5xl rounded-full bg-cyan-300/10 blur-3xl" data-parallax="0.12" aria-hidden />
 
       <div className="relative mx-auto max-w-7xl">

@@ -62,7 +62,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="section-shell relative px-6 py-24 md:px-12 lg:px-24">
+    <section id="contact" className="section-shell relative px-6 py-8 md:px-12 lg:px-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
 
       <div className="parallax-layer absolute left-0 top-16 h-60 w-60 rounded-full bg-cyan-300/12 blur-3xl" data-parallax="0.09" aria-hidden />
