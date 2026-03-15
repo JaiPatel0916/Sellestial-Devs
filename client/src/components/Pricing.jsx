@@ -7,7 +7,7 @@ const DEFAULT_PLANS = [
   {
     id: "launch",
     title: "Launch",
-    price: 14999,
+    price: 7999,
     summary: "For one-page or compact business websites",
     features: [
       "Up to 5 sections/pages",
@@ -20,7 +20,7 @@ const DEFAULT_PLANS = [
   {
     id: "growth",
     title: "Growth",
-    price: 34999,
+    price: 20999,
     summary: "For growing businesses with content expansion",
     highlight: true,
     features: [
@@ -34,7 +34,7 @@ const DEFAULT_PLANS = [
   {
     id: "scale",
     title: "Scale",
-    price: 54999,
+    price: 34999,
     summary: "For product-grade websites and custom flows",
     features: [
       "Everything in Growth",
