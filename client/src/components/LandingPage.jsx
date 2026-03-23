@@ -1,5 +1,5 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Boxes } from "@/components/ui/background-boxes";
 
 const metrics = [
   { label: "Avg Lighthouse", value: "95+" },
@@ -8,37 +8,20 @@ const metrics = [
 ];
 
 export default function LandingPage() {
-  const rootRef = useRef(null);
   const reduceMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: rootRef,
-    offset: ["start start", "end start"],
-  });
-
-  const backLayerY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -96]);
-  const midLayerY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -56]);
 
   return (
     <section
-      ref={rootRef}
       id="home"
       aria-labelledby="hero-heading"
-      className="hero-noise relative overflow-hidden px-4 pb-12 pt-24 sm:px-6 md:px-10 md:pt-18 lg:px-16 lg:pb-28 lg:pt-10"
+      className="hero-noise relative overflow-hidden bg-slate-900 px-4 pb-12 pt-24 sm:px-6 md:px-10 md:pt-18 lg:px-16 lg:pb-28 lg:pt-10"
     >
-      <motion.div
-        className="glow-ring absolute -left-28 top-20 h-64 w-64 rounded-full bg-cyan-300/30 sm:h-80 sm:w-80"
-        style={{ y: backLayerY }}
-        aria-hidden
-      />
-      <motion.div
-        className="glow-ring absolute -right-20 top-44 hidden h-72 w-72 rounded-full bg-emerald-300/30 sm:block"
-        style={{ y: midLayerY }}
-        aria-hidden
-      />
-      <div className="grid-fade absolute inset-0 opacity-25 md:opacity-35" aria-hidden />
+      <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
+        <Boxes className="opacity-65" />
+        <div className="absolute inset-0 h-full w-full bg-slate-900/80 [mask-image:radial-gradient(transparent,white)] pointer-events-none" />
+      </div>
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center gap-10 lg:min-h-[calc(100svh-8.5rem)] lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <div className="pointer-events-none relative z-20 mx-auto flex w-full max-w-7xl flex-col justify-center gap-10 lg:min-h-[calc(100svh-8.5rem)] lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
           <motion.p
             initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
@@ -73,7 +56,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
+            className="pointer-events-auto mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
           >
             <a
               href="#contact"
@@ -121,7 +104,7 @@ export default function LandingPage() {
         </motion.aside>
       </div>
 
-      <div className="pointer-events-none relative mt-8 w-full lg:absolute lg:bottom-8 lg:left-0 lg:right-0 lg:mt-0 lg:px-16" aria-hidden>
+      <div className="pointer-events-none relative z-20 mt-8 w-full lg:absolute lg:bottom-8 lg:left-0 lg:right-0 lg:mt-0 lg:px-16" aria-hidden>
         <div className="mx-auto grid max-w-7xl gap-3 sm:grid-cols-3">
           {metrics.map((item, index) => (
             <div
