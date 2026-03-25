@@ -1,3 +1,5 @@
+import { twMerge } from "tailwind-merge";
+
 export function cn(...inputs) {
-  return inputs.flat(Infinity).filter(Boolean).join(" ");
+  return twMerge(inputs.flat(Infinity).filter(Boolean).join(" "));
 }

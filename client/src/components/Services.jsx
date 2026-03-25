@@ -1,81 +1,192 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { AiFillDollarCircle } from "react-icons/ai";
+import { BiSolidReport } from "react-icons/bi";
+import { BsClipboardDataFill } from "react-icons/bs";
+import { HiDocumentReport, HiDocumentText } from "react-icons/hi";
+import { HiMiniDocumentArrowUp } from "react-icons/hi2";
+import { RiFilePaper2Fill } from "react-icons/ri";
+import { IconContainer, Radar } from "@/components/ui/radar-effect";
 import ServiceModal from "./ServiceModal";
+
+const RADAR_CANVAS = {
+  width: 1200,
+  height: 560,
+  centerX: 600,
+  centerY: 560,
+};
+
+const DEFAULT_TRACKED_ID = "server-management";
+
+function polarToPoint(angleDeg, radius) {
+  const radians = (angleDeg * Math.PI) / 180;
+
+  return {
+    x: RADAR_CANVAS.centerX + Math.cos(radians) * radius,
+    y: RADAR_CANVAS.centerY - Math.sin(radians) * radius,
+  };
+}
 
 const services = [
   {
-    id: "web-presence",
-    title: "Website Development",
-    subtitle: "Fast, scalable, conversion-ready websites.",
-    icon: "WD",
+    id: "web-development",
+    title: "Web Development",
+    subtitle: "Fast, conversion-ready websites built for long-term maintainability.",
+    radarLabel: "Web Development",
+    Icon: HiDocumentText,
+    badgeClassName: "border-cyan-300/25 bg-cyan-300/10 text-cyan-100",
+    position: polarToPoint(128, 500),
     longDescription:
-      "We build performant websites with clear structure, reusable components, and modern deployment workflows. Your team gets a maintainable codebase, not a fragile prototype.",
+      "We build polished marketing sites, landing pages, and custom frontends with strong performance, clean component structure, and clear handoff for future updates.",
     bullets: [
-      "Component-based architecture",
-      "Core Web Vitals optimization",
-      "Analytics and conversion tracking",
+      "Custom React and Vite builds",
+      "Responsive layouts and component systems",
+      "Performance and conversion optimization",
     ],
   },
   {
-    id: "uiux",
-    title: "UI/UX Design",
-    subtitle: "Visual systems that guide users to action.",
-    icon: "UX",
+    id: "mobile-apps",
+    title: "Mobile Apps",
+    subtitle: "Product experiences designed to feel consistent across devices.",
+    radarLabel: "Mobile apps",
+    Icon: AiFillDollarCircle,
+    badgeClassName: "border-emerald-300/25 bg-emerald-300/10 text-emerald-100",
+    position: polarToPoint(90, 468),
     longDescription:
-      "Our design process combines user intent mapping, hierarchy, and motion principles. Every layout decision is tied to clarity and business goals.",
-    bullets: ["Design systems", "Responsive prototypes", "Usability-first flows"],
+      "For product teams expanding beyond the browser, we help define mobile-ready interfaces, interaction flows, and scalable UI patterns that translate well across platforms.",
+    bullets: [
+      "Mobile-first user journeys",
+      "Reusable UI patterns",
+      "Cross-platform product planning",
+    ],
   },
   {
-    id: "seo",
-    title: "Technical SEO",
-    subtitle: "Search visibility engineered into the build.",
-    icon: "SEO",
+    id: "designing",
+    title: "Designing",
+    subtitle: "Clear visual systems that make the product feel premium and trustworthy.",
+    radarLabel: "Designing",
+    Icon: BsClipboardDataFill,
+    badgeClassName: "border-fuchsia-300/25 bg-fuchsia-300/10 text-fuchsia-100",
+    position: polarToPoint(52, 500),
     longDescription:
-      "We implement metadata, schema, crawlable architecture, canonical strategy, and loading performance so search engines can understand and trust your site.",
-    bullets: ["Schema and metadata", "Indexing readiness", "Content architecture advice"],
-  },
-  {
-    id: "growth",
-    title: "Growth Enhancements",
-    subtitle: "Landing funnels, experiments, and CRO.",
-    icon: "GR",
-    longDescription:
-      "After launch we improve conversion paths through focused experiments, page speed tuning, and funnel fixes.",
-    bullets: ["Landing page optimization", "A/B test support", "Lead quality improvements"],
+      "We shape interfaces through hierarchy, typography, spacing, and motion so the product looks sharp, reads quickly, and supports your business goals.",
+    bullets: [
+      "UI direction and visual systems",
+      "Landing page and product design",
+      "Interaction and motion refinement",
+    ],
   },
   {
     id: "maintenance",
-    title: "Maintenance and Support",
-    subtitle: "Ongoing reliability and safe change velocity.",
-    icon: "MS",
+    title: "Maintenance",
+    subtitle: "Reliable support after launch so the product keeps moving without regressions.",
+    radarLabel: "Maintenance",
+    Icon: BiSolidReport,
+    badgeClassName: "border-amber-300/25 bg-amber-300/10 text-amber-100",
+    position: polarToPoint(140, 346),
     longDescription:
-      "We provide release support, security updates, backups, and operational monitoring so your team can move fast with lower risk.",
-    bullets: ["Routine updates", "Security patching", "Priority support options"],
+      "We handle updates, iterative improvements, bug fixes, and routine technical upkeep so your team can keep shipping without accumulating delivery risk.",
+    bullets: [
+      "Bug fixing and release support",
+      "Performance and UX tune-ups",
+      "Safe iterative improvements",
+    ],
   },
   {
-    id: "hosting",
-    title: "Deployment and Hosting",
-    subtitle: "Stable infra with modern deployment pipelines.",
-    icon: "DH",
+    id: "server-management",
+    title: "Server Management",
+    subtitle: "Production setup, deployment safety, and operational stability.",
+    radarLabel: "Server management",
+    Icon: HiMiniDocumentArrowUp,
+    badgeClassName: "border-sky-300/25 bg-sky-300/10 text-sky-100",
+    position: polarToPoint(40, 346),
     longDescription:
-      "From DNS and SSL to CI/CD and CDN setup, we prepare production infrastructure for reliability and speed.",
-    bullets: ["Domain + SSL", "Automated deployment", "Monitoring basics"],
+      "From deployment pipelines and environment setup to uptime-minded production workflows, we help keep the application stable and easier to operate.",
+    bullets: [
+      "Deployment and hosting support",
+      "Environment and domain setup",
+      "Operational cleanup and monitoring basics",
+    ],
+  },
+  {
+    id: "github-integration",
+    title: "GitHub Integration",
+    subtitle: "Structured collaboration, code review flow, and shipping discipline.",
+    radarLabel: "GitHub Integration",
+    Icon: HiDocumentReport,
+    badgeClassName: "border-slate-200/20 bg-slate-200/10 text-slate-100",
+    position: polarToPoint(160, 430),
+    longDescription:
+      "We set up repo conventions, branching flow, review practices, and delivery structure so the product team can move faster with less confusion.",
+    bullets: [
+      "Repository and branch strategy",
+      "PR and review workflow setup",
+      "Cleaner delivery coordination",
+    ],
+  },
+  {
+    id: "cms-integration",
+    title: "CMS Integration",
+    subtitle: "Editable content systems without sacrificing speed or design quality.",
+    radarLabel: "CMS Integration",
+    Icon: RiFilePaper2Fill,
+    badgeClassName: "border-rose-300/25 bg-rose-300/10 text-rose-100",
+    position: polarToPoint(20, 430),
+    longDescription:
+      "We integrate content editing workflows so your team can update pages, campaigns, and structured content without relying on engineering for every change.",
+    bullets: [
+      "Headless CMS wiring",
+      "Editor-friendly content models",
+      "Content publishing workflows",
+    ],
   },
 ];
 
 const INTRO_VIEWPORT = { once: true, amount: 0.28, margin: "0px 0px -8% 0px" };
-const CARD_VIEWPORT = { once: true, amount: 0.22, margin: "0px 0px -10% 0px" };
+const CARD_VIEWPORT = { once: true, amount: 0.2, margin: "0px 0px -10% 0px" };
+
+function getPercentPosition(point) {
+  return {
+    left: `${(point.x / RADAR_CANVAS.width) * 100}%`,
+    top: `${(point.y / RADAR_CANVAS.height) * 100}%`,
+  };
+}
 
 export default function Services() {
   const reduceMotion = useReducedMotion();
   const [selected, setSelected] = useState(null);
+  const [hoveredId, setHoveredId] = useState(null);
   const handleCloseModal = useCallback(() => setSelected(null), []);
 
+  const serviceNodes = useMemo(
+    () =>
+      services.map((service, index) => ({
+        ...service,
+        delay: 0.18 + index * 0.08,
+        percentPosition: getPercentPosition(service.position),
+      })),
+    []
+  );
+
+  const trackedNode = useMemo(() => {
+    if (hoveredId) {
+      return serviceNodes.find((service) => service.id === hoveredId) || null;
+    }
+
+    if (selected?.id) {
+      return serviceNodes.find((service) => service.id === selected.id) || null;
+    }
+
+    return serviceNodes.find((service) => service.id === DEFAULT_TRACKED_ID) || null;
+  }, [hoveredId, selected, serviceNodes]);
+
   return (
-    <section id="services" className="section-shell relative px-6 py-8 md:px-12 lg:px-24">
+    <section
+      id="services"
+      className="section-shell relative overflow-hidden bg-slate-900 px-6 pb-0 pt-8 md:px-12 md:pt-10 lg:px-24 lg:pt-12"
+    >
       <div
-        className="parallax-layer absolute left-2 top-16 h-40 w-40 rounded-full bg-cyan-300/12 blur-3xl sm:left-8 sm:h-52 sm:w-52"
-        data-parallax="0.08"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.16)_0%,rgba(15,23,42,0.52)_52%,rgba(15,23,42,0.78)_100%)]"
         aria-hidden
       />
 
@@ -88,42 +199,71 @@ export default function Services() {
           className="mb-10 max-w-3xl"
         >
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">Services</p>
-          <h2 className="section-title">End-to-end website services from concept to growth.</h2>
+          <h2 className="section-title">Interactive radar of the services we deliver end to end.</h2>
           <p className="section-copy mt-4">
-            Pick a complete package or combine services based on your stage. We keep execution quality high and communication simple.
+            The layout mirrors the original radar concept directly. Click any tracked service node to open the scope in the modal.
           </p>
         </motion.div>
 
-        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Sellestial Devs services">
-          {services.map((service, index) => (
-            <motion.li
-              key={service.id}
-              initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={CARD_VIEWPORT}
-              transition={{ duration: 0.5, delay: index * 0.06 }}
-              className="list-none"
-            >
-              <article className="surface-card flex h-full flex-col p-5 sm:p-6">
-                <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-200/30 bg-cyan-300/12 text-[11px] font-bold text-cyan-100 sm:h-12 sm:w-12 sm:text-xs">
-                  {service.icon}
-                </div>
+        <motion.div
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={CARD_VIEWPORT}
+          transition={{ duration: 0.55 }}
+          className="relative mx-auto mt-2 w-full max-w-6xl"
+        >
+          <div className="absolute right-0 top-1/2 z-10 hidden -translate-y-1/2 lg:block">
+            <p className="max-w-[16rem] rounded-xl border border-white/10 bg-slate-950/62 px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 backdrop-blur">
+              Hover or tap a tracked signal to inspect the service
+            </p>
+          </div>
 
-                <h3 className="text-lg font-semibold text-white sm:text-xl">{service.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-7 text-slate-300">{service.subtitle}</p>
+          <div className="relative aspect-[1200/560] w-full overflow-visible">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 top-0 overflow-hidden" aria-hidden>
+              <Radar
+                className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2"
+                circleCount={10}
+                circleStep={112}
+                sweepWidth={560}
+              />
+            </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelected(service)}
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 sm:w-auto"
-                  aria-label={`Learn more about ${service.title}`}
+            {serviceNodes.map((service) => {
+              const Icon = service.Icon;
+              const isActive = trackedNode?.id === service.id;
+
+              return (
+                <motion.div
+                  key={service.id}
+                  initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.95, y: reduceMotion ? 0 : 12 }}
+                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                  viewport={CARD_VIEWPORT}
+                  transition={{ duration: 0.24, delay: service.delay }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2"
+                  style={service.percentPosition}
                 >
-                  Learn more
-                </button>
-              </article>
-            </motion.li>
-          ))}
-        </ul>
+                  <IconContainer
+                    text={service.radarLabel}
+                    delay={0}
+                    active={isActive}
+                    onClick={() => setSelected(service)}
+                    onMouseEnter={() => setHoveredId(service.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                    onFocus={() => setHoveredId(service.id)}
+                    onBlur={() => setHoveredId(null)}
+                    icon={<Icon className="h-8 w-8" />}
+                    aria-label={`Open service details for ${service.title}`}
+                  />
+                </motion.div>
+              );
+            })}
+
+            <div
+              className="pointer-events-none absolute inset-x-[7%] bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent"
+              aria-hidden
+            />
+          </div>
+        </motion.div>
       </div>
 
       <ServiceModal open={Boolean(selected)} service={selected} onClose={handleCloseModal} />
