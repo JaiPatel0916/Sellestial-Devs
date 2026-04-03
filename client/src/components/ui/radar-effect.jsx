@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
 import { twMerge } from "tailwind-merge";
 
@@ -34,23 +33,15 @@ export const Radar = ({
         className
       )}
     >
-      <style>{`
-        @keyframes radar-spin {
-          from { transform: rotate(20deg); }
-          to   { transform: rotate(380deg); }
-        }
-        .animate-radar-spin {
-          animation: radar-spin 10s linear infinite;
-        }
-      `}</style>
-
-      <div
+      <motion.div
         style={{ transformOrigin: "right center", width: `${sweepWidth}px` }}
-        className="animate-radar-spin absolute right-1/2 top-1/2 z-40 flex h-[5px] -translate-y-1/2 items-end justify-center overflow-hidden bg-transparent"
+        animate={{ rotate: [20, 380] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+        className="absolute right-1/2 top-1/2 z-40 flex h-[5px] -translate-y-1/2 items-end justify-center overflow-hidden bg-transparent"
         aria-hidden
       >
         <div className="relative z-40 h-px w-full bg-gradient-to-r from-transparent via-sky-500 to-transparent" />
-      </div>
+      </motion.div>
 
       {circles.map((_, idx) => (
         <Circle
@@ -78,6 +69,19 @@ export const IconContainer = ({
   className,
   ...rest
 }) => {
+  const pulseAnimate = active
+    ? {
+        opacity: [0.32, 0.65, 0.32],
+        scale: [0.9, 1.1, 0.9],
+      }
+    : {
+        opacity: 0.14,
+        scale: 1,
+      };
+  const pulseTransition = active
+    ? { duration: 2.6, repeat: Infinity, delay: delay ?? 0 }
+    : { duration: 0.2 };
+
   return (
     <motion.button
       type="button"
@@ -95,11 +99,8 @@ export const IconContainer = ({
       {...rest}
     >
       <motion.div
-        animate={{
-          opacity: active ? [0.32, 0.65, 0.32] : [0.12, 0.24, 0.12],
-          scale: active ? [0.9, 1.1, 0.9] : [0.96, 1.04, 0.96],
-        }}
-        transition={{ duration: 2.6, repeat: Infinity, delay: delay ?? 0 }}
+        animate={pulseAnimate}
+        transition={pulseTransition}
         className={twMerge(
           "pointer-events-none absolute top-7 h-20 w-20 -translate-y-1/2 rounded-full border",
           active ? "border-cyan-200/40" : "border-cyan-200/10"

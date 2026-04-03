@@ -20,19 +20,27 @@ export default function useParallax(selector = "[data-parallax]") {
     }
 
     const visible = new Set();
+    const previousOffsets = new WeakMap();
     let rafId = 0;
     let ticking = false;
 
     const render = () => {
       ticking = false;
+      if (visible.size === 0 || document.visibilityState === "hidden") {
+        return;
+      }
       const viewportMid = window.innerHeight * 0.5;
 
       visible.forEach((el) => {
         const speed = Number.parseFloat(el.getAttribute("data-parallax") || "0.12");
         const rect = el.getBoundingClientRect();
         const elementMid = rect.top + rect.height * 0.5;
-        const offset = (viewportMid - elementMid) * speed;
-        el.style.setProperty("--parallax-y", `${offset.toFixed(2)}px`);
+        const nextOffset = Number(((viewportMid - elementMid) * speed).toFixed(2));
+        const prevOffset = previousOffsets.get(el);
+        if (prevOffset === undefined || Math.abs(nextOffset - prevOffset) >= 0.2) {
+          previousOffsets.set(el, nextOffset);
+          el.style.setProperty("--parallax-y", `${nextOffset}px`);
+        }
       });
     };
 
@@ -51,6 +59,7 @@ export default function useParallax(selector = "[data-parallax]") {
             visible.add(entry.target);
           } else {
             visible.delete(entry.target);
+            previousOffsets.delete(entry.target);
             entry.target.style.removeProperty("--parallax-y");
           }
         });
@@ -63,12 +72,14 @@ export default function useParallax(selector = "[data-parallax]") {
 
     window.addEventListener("scroll", requestRender, { passive: true });
     window.addEventListener("resize", requestRender);
+    document.addEventListener("visibilitychange", requestRender, { passive: true });
     requestRender();
 
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", requestRender);
       window.removeEventListener("resize", requestRender);
+      document.removeEventListener("visibilitychange", requestRender);
       window.cancelAnimationFrame(rafId);
       nodes.forEach((node) => node.style.removeProperty("--parallax-y"));
     };

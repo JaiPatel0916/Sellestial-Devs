@@ -3,16 +3,13 @@ import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from
 
 import About from "./components/About";
 import Contact from "./components/Contact";
-import ContactModal from "./components/ContactModal";
 import Footer from "./components/Footer";
 import GooeyNavbar from "./components/GooeyNavbar";
 import LandingPage from "./components/LandingPage";
-import NotFound from "./components/NotFound";
 import Pricing from "./components/Pricing";
 import Projects from "./components/Projects";
 import Services from "./components/Services";
 import { ParticleTextEffect } from "@/components/ui/particle-text-effect";
-import AdminPanel from "@/components/ui/demo";
 import { ADMIN_PANEL_PATH, isAdminPanelPath } from "@/config/routes";
 import { ContactModalProvider } from "./context/ContactModalContext";
 import useLenis from "./utils/useLenis";
@@ -21,6 +18,9 @@ import { trackPageView } from "./utils/visitor";
 
 const Terms = lazy(() => import("./components/Terms"));
 const Privacy = lazy(() => import("./components/Privacy"));
+const NotFound = lazy(() => import("./components/NotFound"));
+const AdminPanel = lazy(() => import("@/components/ui/demo"));
+const ContactModal = lazy(() => import("./components/ContactModal"));
 
 const PAGE_META = {
   "/": {
@@ -212,13 +212,17 @@ function AppShell({
         {!isAdminRoute ? <GooeyNavbar links={navLinks} /> : null}
         <AppRoutes />
         {!isAdminRoute ? <Footer /> : null}
-        <ContactModal />
+        <Suspense fallback={null}>
+          <ContactModal />
+        </Suspense>
       </div>
 
       {showPreloader ? (
         <ParticleTextEffect
           words={["SellestialDevs", "Welcomes You"]}
           fullscreen
+          pixelSteps={8}
+          maxParticles={3200}
           loopWords={false}
           wordDurationMs={5200}
           settleRatioThreshold={0.9}
@@ -308,6 +312,25 @@ export default function App() {
       document.body.style.overflow = previousOverflow;
     };
   }, [isPreloaderVisible]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const preloadContactModal = () => {
+      import("./components/ContactModal");
+    };
+
+    let idleId;
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(preloadContactModal, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    idleId = window.setTimeout(preloadContactModal, 240);
+    return () => window.clearTimeout(idleId);
+  }, []);
 
   return (
     <Router>

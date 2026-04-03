@@ -187,6 +187,7 @@ export function ParticleTextEffect({
   settleDistanceThreshold = 2.8,
   settleSpeedThreshold = 0.38,
   maxSettleWaitMs = 1600,
+  maxParticles = Infinity,
   loopWords = true,
   onComplete,
 }) {
@@ -268,6 +269,10 @@ export function ParticleTextEffect({
       }
 
       for (const coordIndex of coordsIndexes) {
+        if (particleIndex >= maxParticles) {
+          break;
+        }
+
         const alpha = pixels[coordIndex + 3];
         if (alpha <= 0) {
           continue;
@@ -450,6 +455,7 @@ export function ParticleTextEffect({
     drawAsPoints,
     fullscreen,
     loopWords,
+    maxParticles,
     maxSettleWaitMs,
     onComplete,
     pixelSteps,

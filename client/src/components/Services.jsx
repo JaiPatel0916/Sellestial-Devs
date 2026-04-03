@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { useCallback, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AiFillDollarCircle } from "react-icons/ai";
 import { BiSolidReport } from "react-icons/bi";
 import { BsClipboardDataFill } from "react-icons/bs";
@@ -7,7 +7,7 @@ import { HiDocumentReport, HiDocumentText } from "react-icons/hi";
 import { HiMiniDocumentArrowUp } from "react-icons/hi2";
 import { RiFilePaper2Fill } from "react-icons/ri";
 import { IconContainer, Radar } from "@/components/ui/radar-effect";
-import ServiceModal from "./ServiceModal";
+const ServiceModal = lazy(() => import("./ServiceModal"));
 
 const RADAR_CANVAS = {
   width: 1200,
@@ -158,6 +158,25 @@ export default function Services() {
   const [hoveredId, setHoveredId] = useState(null);
   const handleCloseModal = useCallback(() => setSelected(null), []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const preloadServiceModal = () => {
+      import("./ServiceModal");
+    };
+
+    let idleId;
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(preloadServiceModal, { timeout: 1800 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    idleId = window.setTimeout(preloadServiceModal, 320);
+    return () => window.clearTimeout(idleId);
+  }, []);
+
   const serviceNodes = useMemo(
     () =>
       services.map((service, index) => ({
@@ -266,7 +285,9 @@ export default function Services() {
         </motion.div>
       </div>
 
-      <ServiceModal open={Boolean(selected)} service={selected} onClose={handleCloseModal} />
+      <Suspense fallback={null}>
+        <ServiceModal open={Boolean(selected)} service={selected} onClose={handleCloseModal} />
+      </Suspense>
     </section>
   );
 }

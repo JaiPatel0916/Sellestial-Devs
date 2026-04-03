@@ -26,6 +26,9 @@ export default function useLenis(options = {}) {
       return;
     }
 
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     if (window.__LENIS__) {
       try {
         window.__LENIS__.destroy();
@@ -34,6 +37,10 @@ export default function useLenis(options = {}) {
       }
       window.__LENIS__ = null;
       window.__lenisScrollTo = null;
+    }
+
+    if (prefersReducedMotion) {
+      return;
     }
 
     const lenis = new Lenis({
@@ -68,7 +75,23 @@ export default function useLenis(options = {}) {
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     };
-    rafId = requestAnimationFrame(raf);
+    const startRaf = () => {
+      if (rafId !== 0) {
+        return;
+      }
+      rafId = requestAnimationFrame(raf);
+    };
+    const stopRaf = () => {
+      if (rafId === 0) {
+        return;
+      }
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    if (document.visibilityState !== "hidden") {
+      startRaf();
+    }
 
     const onAnchorClick = (event) => {
       const anchor = event.target.closest && event.target.closest('a[href^="#"]');
@@ -90,11 +113,21 @@ export default function useLenis(options = {}) {
       lenis.scrollTo(element, { duration: anchorDuration });
     };
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        stopRaf();
+      } else {
+        startRaf();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange, { passive: true });
     document.addEventListener("click", onAnchorClick, { passive: false });
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopRaf();
       document.removeEventListener("click", onAnchorClick);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
 
       try {
         lenis.destroy();
