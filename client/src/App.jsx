@@ -185,6 +185,12 @@ function AppShell({
   handlePreloaderComplete,
 }) {
   const location = useLocation();
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return window.matchMedia("(max-width: 640px)").matches;
+  });
   const isAdminRoute = isAdminPanelPath(location.pathname);
   const isKnownPublicRoute =
     location.pathname === "/" || location.pathname === "/terms" || location.pathname === "/privacy";
@@ -192,12 +198,58 @@ function AppShell({
   const shouldHideSiteChrome = isAdminRoute || isNotFoundRoute;
   const shouldSkipPreloader = isAdminRoute || isNotFoundRoute;
   const showPreloader = isPreloaderVisible && !shouldSkipPreloader;
+  const preloaderConfig = useMemo(
+    () =>
+      isMobile
+        ? {
+          pixelSteps: 9,
+          maxParticles: 2200,
+          fontScale: 0.82,
+          wordDurationMs: 3600,
+          maxSettleWaitMs: 650,
+        }
+        : {
+          pixelSteps: 8,
+          maxParticles: 4600,
+          fontScale: 0.65,
+          wordDurationMs: 4200,
+          maxSettleWaitMs: 800,
+        },
+    [isMobile]
+  );
 
   useEffect(() => {
     if (shouldSkipPreloader && isPreloaderVisible) {
       handlePreloaderComplete({ immediate: true });
     }
   }, [shouldSkipPreloader, isPreloaderVisible, handlePreloaderComplete]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+
+    const mobileQuery = window.matchMedia("(max-width: 640px)");
+    const handleMobileQueryChange = (event) => {
+      setIsMobile(event.matches);
+    };
+
+    setIsMobile(mobileQuery.matches);
+
+    if (typeof mobileQuery.addEventListener === "function") {
+      mobileQuery.addEventListener("change", handleMobileQueryChange);
+    } else if (typeof mobileQuery.addListener === "function") {
+      mobileQuery.addListener(handleMobileQueryChange);
+    }
+
+    return () => {
+      if (typeof mobileQuery.removeEventListener === "function") {
+        mobileQuery.removeEventListener("change", handleMobileQueryChange);
+      } else if (typeof mobileQuery.removeListener === "function") {
+        mobileQuery.removeListener(handleMobileQueryChange);
+      }
+    };
+  }, []);
 
   return (
     <>
@@ -222,14 +274,11 @@ function AppShell({
         <ParticleTextEffect
           words={["SellestialDevs", "Welcomes You"]}
           fullscreen
-          pixelSteps={8}
-          maxParticles={3200}
+          {...preloaderConfig}
           loopWords={false}
-          wordDurationMs={5200}
           settleRatioThreshold={0.9}
           settleDistanceThreshold={3.2}
           settleSpeedThreshold={0.55}
-          maxSettleWaitMs={800}
           showInstructions={false}
           onComplete={handlePreloaderComplete}
           className={`fixed inset-0 z-[4000] transition-opacity duration-700 ${isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
