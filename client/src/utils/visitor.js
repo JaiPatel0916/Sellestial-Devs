@@ -49,6 +49,20 @@ const markTrackedNow = (trackKey) => {
   window.sessionStorage.setItem(trackKey, String(Date.now()));
 };
 
+const runWhenIdle = (task) => {
+  if (typeof window === "undefined") {
+    task();
+    return;
+  }
+
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(task, { timeout: 1500 });
+    return;
+  }
+
+  window.setTimeout(task, 120);
+};
+
 export const getVisitorId = () => {
   if (typeof window === "undefined") {
     return "";
@@ -64,7 +78,7 @@ export const getVisitorId = () => {
   return id;
 };
 
-export const trackPageView = async (path) => {
+export const trackPageView = (path) => {
   if (typeof window === "undefined") {
     return;
   }
@@ -78,22 +92,24 @@ export const trackPageView = async (path) => {
   }
 
   inFlightTrackKeys.add(trackKey);
-  try {
-    await apiRequest("/visitors/track", {
-      method: "POST",
-      body: {
-        sessionId,
-        path: normalizedPath,
-        referrer: clampString(document.referrer || "", 200),
-        title: clampString(document.title || "", 160),
-        userAgent: clampString(navigator.userAgent || "", 220),
-      },
-    });
-    markTrackedNow(trackKey);
-  } catch {
-    // Tracking should never block the UI.
-  } finally {
-    inFlightTrackKeys.delete(trackKey);
-  }
+  runWhenIdle(async () => {
+    try {
+      await apiRequest("/visitors/track", {
+        method: "POST",
+        body: {
+          sessionId,
+          path: normalizedPath,
+          referrer: clampString(document.referrer || "", 200),
+          title: clampString(document.title || "", 160),
+          userAgent: clampString(navigator.userAgent || "", 220),
+        },
+      });
+      markTrackedNow(trackKey);
+    } catch {
+      // Tracking should never block the UI.
+    } finally {
+      inFlightTrackKeys.delete(trackKey);
+    }
+  });
 };
 

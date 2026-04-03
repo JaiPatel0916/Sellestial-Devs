@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { useCallback, useMemo, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AiFillDollarCircle } from "react-icons/ai";
 import { BiSolidReport } from "react-icons/bi";
 import { BsClipboardDataFill } from "react-icons/bs";
@@ -7,7 +7,7 @@ import { HiDocumentReport, HiDocumentText } from "react-icons/hi";
 import { HiMiniDocumentArrowUp } from "react-icons/hi2";
 import { RiFilePaper2Fill } from "react-icons/ri";
 import { IconContainer, Radar } from "@/components/ui/radar-effect";
-import ServiceModal from "./ServiceModal";
+const ServiceModal = lazy(() => import("./ServiceModal"));
 
 const RADAR_CANVAS = {
   width: 1200,
@@ -152,38 +152,90 @@ function getPercentPosition(point) {
   };
 }
 
+const SERVICE_NODES = services.map((service, index) => ({
+  ...service,
+  delay: 0.18 + index * 0.08,
+  percentPosition: getPercentPosition(service.position),
+}));
+
+const SERVICE_NODE_MAP = new Map(SERVICE_NODES.map((service) => [service.id, service]));
+
+const ServiceNode = memo(function ServiceNode({
+  service,
+  active,
+  reduceMotion,
+  onSelect,
+  onHover,
+  onHoverLeave,
+}) {
+  const Icon = service.Icon;
+
+  return (
+    <motion.div
+      data-service-node
+      initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.95, y: reduceMotion ? 0 : 12 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={CARD_VIEWPORT}
+      transition={{ duration: 0.24, delay: service.delay }}
+      className="absolute -translate-x-1/2 -translate-y-1/2"
+      style={service.percentPosition}
+    >
+      <div className="origin-center scale-[0.72] min-[380px]:scale-[0.82] min-[460px]:scale-[0.9] sm:scale-100">
+        <IconContainer
+          text={service.radarLabel}
+          delay={0}
+          active={active}
+          onClick={() => onSelect(service.id)}
+          onMouseEnter={() => onHover(service.id)}
+          onMouseLeave={onHoverLeave}
+          onFocus={() => onHover(service.id)}
+          onBlur={onHoverLeave}
+          icon={<Icon className="h-8 w-8" />}
+          aria-label={`Open service details for ${service.title}`}
+        />
+      </div>
+    </motion.div>
+  );
+});
+
 export default function Services() {
   const reduceMotion = useReducedMotion();
-  const [selected, setSelected] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
   const [hoveredId, setHoveredId] = useState(null);
-  const handleCloseModal = useCallback(() => setSelected(null), []);
+  const handleCloseModal = useCallback(() => setSelectedId(null), []);
+  const handleSelect = useCallback((id) => setSelectedId(id), []);
+  const handleHover = useCallback((id) => setHoveredId(id), []);
+  const handleHoverLeave = useCallback(() => setHoveredId(null), []);
 
-  const serviceNodes = useMemo(
-    () =>
-      services.map((service, index) => ({
-        ...service,
-        delay: 0.18 + index * 0.08,
-        percentPosition: getPercentPosition(service.position),
-      })),
-    []
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const preloadServiceModal = () => {
+      import("./ServiceModal");
+    };
+
+    let idleId;
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(preloadServiceModal, { timeout: 1800 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    idleId = window.setTimeout(preloadServiceModal, 320);
+    return () => window.clearTimeout(idleId);
+  }, []);
+
+  const trackedId = hoveredId || selectedId || DEFAULT_TRACKED_ID;
+  const selectedService = useMemo(
+    () => (selectedId ? SERVICE_NODE_MAP.get(selectedId) || null : null),
+    [selectedId]
   );
-
-  const trackedNode = useMemo(() => {
-    if (hoveredId) {
-      return serviceNodes.find((service) => service.id === hoveredId) || null;
-    }
-
-    if (selected?.id) {
-      return serviceNodes.find((service) => service.id === selected.id) || null;
-    }
-
-    return serviceNodes.find((service) => service.id === DEFAULT_TRACKED_ID) || null;
-  }, [hoveredId, selected, serviceNodes]);
 
   return (
     <section
       id="services"
-      className="section-shell relative overflow-hidden bg-slate-900 px-6 pb-0 pt-8 md:px-12 md:pt-10 lg:px-24 lg:pt-12"
+      className="section-shell relative overflow-hidden bg-slate-900 px-4 pb-2 pt-8 sm:px-6 md:px-12 md:pt-10 lg:px-12 lg:pt-12"
     >
       <div
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.16)_0%,rgba(15,23,42,0.52)_52%,rgba(15,23,42,0.78)_100%)]"
@@ -196,12 +248,12 @@ export default function Services() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={INTRO_VIEWPORT}
           transition={{ duration: 0.6 }}
-          className="mb-10 max-w-3xl"
+          className="mb-6 max-w-3xl sm:mb-8"
         >
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">Services</p>
-          <h2 className="section-title">Interactive radar of the services we deliver end to end.</h2>
+          <h2 className="section-title">Interactive radar of software services built for modern businesses.</h2>
           <p className="section-copy mt-4">
-            The layout mirrors the original radar concept directly. Click any tracked service node to open the scope in the modal.
+            Explore our engineering capabilities across development, infrastructure, and long-term product support.
           </p>
         </motion.div>
 
@@ -210,63 +262,83 @@ export default function Services() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={CARD_VIEWPORT}
           transition={{ duration: 0.55 }}
-          className="relative mx-auto mt-2 w-full max-w-6xl"
+          className="relative mx-auto mt-1 w-full max-w-6xl sm:mt-2"
         >
-          <div className="absolute right-0 top-1/2 z-10 hidden -translate-y-1/2 lg:block">
-            <p className="max-w-[16rem] rounded-xl border border-white/10 bg-slate-950/62 px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 backdrop-blur">
-              Hover or tap a tracked signal to inspect the service
-            </p>
-          </div>
-
-          <div className="relative aspect-[1200/560] w-full overflow-visible">
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 top-0 overflow-hidden" aria-hidden>
-              <Radar
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2"
-                circleCount={10}
-                circleStep={112}
-                sweepWidth={560}
-              />
-            </div>
-
-            {serviceNodes.map((service) => {
+          <div className="grid gap-4 sm:hidden">
+            {SERVICE_NODES.map((service, index) => {
               const Icon = service.Icon;
-              const isActive = trackedNode?.id === service.id;
-
               return (
-                <motion.div
+                <motion.button
                   key={service.id}
-                  initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.95, y: reduceMotion ? 0 : 12 }}
-                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                  type="button"
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={CARD_VIEWPORT}
-                  transition={{ duration: 0.24, delay: service.delay }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                  style={service.percentPosition}
+                  transition={{ duration: 0.35, delay: index * 0.04 }}
+                  onClick={() => handleSelect(service.id)}
+                  className="surface-card text-left p-4"
                 >
-                  <IconContainer
-                    text={service.radarLabel}
-                    delay={0}
-                    active={isActive}
-                    onClick={() => setSelected(service)}
-                    onMouseEnter={() => setHoveredId(service.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    onFocus={() => setHoveredId(service.id)}
-                    onBlur={() => setHoveredId(null)}
-                    icon={<Icon className="h-8 w-8" />}
-                    aria-label={`Open service details for ${service.title}`}
-                  />
-                </motion.div>
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${service.badgeClassName}`}
+                      aria-hidden
+                    >
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                        {service.radarLabel}
+                      </p>
+                      <h3 className="mt-1 text-base font-semibold text-white">{service.title}</h3>
+                      <p className="mt-1 text-sm leading-6 text-slate-300">{service.subtitle}</p>
+                    </div>
+                  </div>
+                </motion.button>
               );
             })}
+          </div>
 
-            <div
-              className="pointer-events-none absolute inset-x-[7%] bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent"
-              aria-hidden
-            />
+          <div className="hidden sm:block">
+            <div className="absolute right-0 top-0 z-10 hidden lg:block">
+              <p className="max-w-[16rem] rounded-xl border border-white/10 bg-slate-950/62 px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 backdrop-blur">
+                Hover or tap a tracked signal to inspect the service
+              </p>
+            </div>
+
+            <div className="relative mx-auto aspect-[1200/560] w-full max-w-6xl overflow-visible">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 top-0 overflow-hidden" aria-hidden>
+                <Radar
+                  className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2"
+                  circleCount={10}
+                  circleStep={112}
+                  sweepWidth={560}
+                />
+              </div>
+
+              {SERVICE_NODES.map((service) => (
+                <ServiceNode
+                  key={service.id}
+                  service={service}
+                  active={trackedId === service.id}
+                  reduceMotion={Boolean(reduceMotion)}
+                  onSelect={handleSelect}
+                  onHover={handleHover}
+                  onHoverLeave={handleHoverLeave}
+                />
+              ))}
+
+              <div
+                className="pointer-events-none absolute inset-x-[7%] bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent"
+                aria-hidden
+              />
+            </div>
           </div>
         </motion.div>
       </div>
 
-      <ServiceModal open={Boolean(selected)} service={selected} onClose={handleCloseModal} />
+      <Suspense fallback={null}>
+        <ServiceModal open={Boolean(selectedService)} service={selectedService} onClose={handleCloseModal} />
+      </Suspense>
     </section>
   );
 }

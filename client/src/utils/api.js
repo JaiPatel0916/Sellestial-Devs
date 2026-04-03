@@ -10,7 +10,6 @@ const isSellestialVercelFrontend =
   window.location.hostname.endsWith(".vercel.app");
 
 const API_BASE = isSellestialVercelFrontend ? "/api" : configuredApiBase;
-console.log("API_BASE =", API_BASE); // DEBUG LINE
 
 const toJson = async (response) => {
   try {

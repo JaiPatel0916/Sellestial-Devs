@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import sdLogo from "../assets/sd logo.png";
 
@@ -12,7 +12,8 @@ export default function GooeyNavbar({ links = [] }) {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHash, setActiveHash] = useState("");
-  const [progress, setProgress] = useState(0);
+  const progressBarRef = useRef(null);
+  const progressRef = useRef(-1);
 
   const visibleLinks = useMemo(() => links, [links]);
 
@@ -29,7 +30,13 @@ export default function GooeyNavbar({ links = [] }) {
         1,
         document.documentElement.scrollHeight - document.documentElement.clientHeight
       );
-      setProgress(Math.min(1, scrollTop / maxScroll));
+      const nextProgress = Math.min(1, scrollTop / maxScroll);
+      if (Math.abs(nextProgress - progressRef.current) > 0.002) {
+        progressRef.current = nextProgress;
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${nextProgress})`;
+        }
+      }
       rafId = 0;
     };
 
@@ -82,7 +89,9 @@ export default function GooeyNavbar({ links = [] }) {
         const sorted = [...ratios.entries()].sort((a, b) => b[1] - a[1]);
         const [top] = sorted;
         if (top && top[1] > 0.2) {
-          setActiveHash(top[0]);
+          setActiveHash((current) => (current === top[0] ? current : top[0]));
+        } else {
+          setActiveHash((current) => (current === "" ? current : ""));
         }
       },
       {
@@ -158,8 +167,9 @@ export default function GooeyNavbar({ links = [] }) {
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-white/10">
             <div
+              ref={progressBarRef}
               className="h-full origin-left bg-gradient-to-r from-cyan-300 via-sky-400 to-emerald-300 transition-transform duration-150"
-              style={{ transform: `scaleX(${progress})` }}
+              style={{ transform: "scaleX(0)" }}
               aria-hidden
             />
           </div>

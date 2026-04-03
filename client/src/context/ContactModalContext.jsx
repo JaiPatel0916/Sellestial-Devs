@@ -1,13 +1,18 @@
 // src/context/ContactModalContext.jsx
-import React, { createContext, useContext, useCallback, useState } from "react";
+import React, { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const ContactModalContext = createContext(null);
 
 export function ContactModalProvider({ children }) {
   const [payload, setPayload] = useState(null); // { planTitle, price, prefillEmail }
   const [open, setOpen] = useState(false);
+  const clearPayloadTimeoutRef = useRef();
 
   const openContactModal = useCallback((data = {}) => {
+    if (clearPayloadTimeoutRef.current) {
+      window.clearTimeout(clearPayloadTimeoutRef.current);
+      clearPayloadTimeoutRef.current = undefined;
+    }
     setPayload(data || {});
     setOpen(true);
   }, []);
@@ -15,18 +20,36 @@ export function ContactModalProvider({ children }) {
   const closeContactModal = useCallback(() => {
     setOpen(false);
     // small delay clear so modal can animate out
-    setTimeout(() => setPayload(null), 250);
+    if (clearPayloadTimeoutRef.current) {
+      window.clearTimeout(clearPayloadTimeoutRef.current);
+    }
+    clearPayloadTimeoutRef.current = window.setTimeout(() => {
+      setPayload(null);
+      clearPayloadTimeoutRef.current = undefined;
+    }, 250);
   }, []);
 
+  useEffect(
+    () => () => {
+      if (clearPayloadTimeoutRef.current) {
+        window.clearTimeout(clearPayloadTimeoutRef.current);
+      }
+    },
+    []
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      open,
+      payload,
+      openContactModal,
+      closeContactModal,
+    }),
+    [closeContactModal, open, openContactModal, payload]
+  );
+
   return (
-    <ContactModalContext.Provider
-      value={{
-        open,
-        payload,
-        openContactModal,
-        closeContactModal,
-      }}
-    >
+    <ContactModalContext.Provider value={contextValue}>
       {children}
     </ContactModalContext.Provider>
   );

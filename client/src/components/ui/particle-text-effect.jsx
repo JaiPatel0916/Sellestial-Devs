@@ -187,6 +187,8 @@ export function ParticleTextEffect({
   settleDistanceThreshold = 2.8,
   settleSpeedThreshold = 0.38,
   maxSettleWaitMs = 1600,
+  maxParticles = Infinity,
+  fontScale = 1,
   loopWords = true,
   onComplete,
 }) {
@@ -219,16 +221,20 @@ export function ParticleTextEffect({
     if (!offscreenCtx) {
       return undefined;
     }
+    const normalizedFontScale =
+      Number.isFinite(fontScale) ? Math.min(Math.max(fontScale, 0.65), 1.35) : 1;
 
     const sizeCanvas = () => {
       const maxWidth = 1000;
       const maxHeight = 500;
+      const viewportWidth = window.visualViewport?.width || window.innerWidth;
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
       const width = fullscreen
-        ? Math.max(window.innerWidth, 320)
-        : Math.min(Math.max(window.innerWidth - 32, 320), maxWidth);
+        ? Math.max(viewportWidth, 320)
+        : Math.min(Math.max(viewportWidth - 32, 320), maxWidth);
       const height = fullscreen
-        ? Math.max(window.innerHeight, 220)
-        : Math.min(Math.max(window.innerHeight * 0.48, 220), maxHeight);
+        ? Math.max(viewportHeight, 220)
+        : Math.min(Math.max(viewportHeight * 0.48, 220), maxHeight);
       canvas.width = Math.floor(width);
       canvas.height = Math.floor(height);
       offscreenCanvas.width = canvas.width;
@@ -240,7 +246,8 @@ export function ParticleTextEffect({
       offscreenCtx.fillStyle = "white";
       offscreenCtx.textAlign = "center";
       offscreenCtx.textBaseline = "middle";
-      const initialFontSize = Math.min(canvas.width * 0.22, canvas.height * 0.42);
+      const initialFontSize =
+        Math.min(canvas.width * 0.32, canvas.height * 0.36) * normalizedFontScale;
       const fontSize = fitFontSize(offscreenCtx, word, canvas.width * 0.9, initialFontSize);
       offscreenCtx.font = `700 ${fontSize}px ${FONT_STACK}`;
       offscreenCtx.fillText(word, canvas.width / 2, canvas.height / 2);
@@ -268,6 +275,10 @@ export function ParticleTextEffect({
       }
 
       for (const coordIndex of coordsIndexes) {
+        if (particleIndex >= maxParticles) {
+          break;
+        }
+
         const alpha = pixels[coordIndex + 3];
         if (alpha <= 0) {
           continue;
@@ -448,8 +459,10 @@ export function ParticleTextEffect({
     };
   }, [
     drawAsPoints,
+    fontScale,
     fullscreen,
     loopWords,
+    maxParticles,
     maxSettleWaitMs,
     onComplete,
     pixelSteps,
@@ -461,7 +474,7 @@ export function ParticleTextEffect({
   ]);
 
   const containerBaseClass = fullscreen
-    ? "flex h-screen w-screen flex-col items-center justify-center bg-black p-0"
+    ? "flex h-[100dvh] w-screen flex-col items-center justify-center bg-black p-0"
     : "flex min-h-screen flex-col items-center justify-center bg-black p-4";
   const canvasBaseClass = fullscreen
     ? "block h-full w-full"

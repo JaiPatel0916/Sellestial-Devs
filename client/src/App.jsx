@@ -3,16 +3,13 @@ import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from
 
 import About from "./components/About";
 import Contact from "./components/Contact";
-import ContactModal from "./components/ContactModal";
 import Footer from "./components/Footer";
 import GooeyNavbar from "./components/GooeyNavbar";
 import LandingPage from "./components/LandingPage";
-import NotFound from "./components/NotFound";
 import Pricing from "./components/Pricing";
 import Projects from "./components/Projects";
 import Services from "./components/Services";
 import { ParticleTextEffect } from "@/components/ui/particle-text-effect";
-import AdminPanel from "@/components/ui/demo";
 import { ADMIN_PANEL_PATH, isAdminPanelPath } from "@/config/routes";
 import { ContactModalProvider } from "./context/ContactModalContext";
 import useLenis from "./utils/useLenis";
@@ -21,6 +18,9 @@ import { trackPageView } from "./utils/visitor";
 
 const Terms = lazy(() => import("./components/Terms"));
 const Privacy = lazy(() => import("./components/Privacy"));
+const NotFound = lazy(() => import("./components/NotFound"));
+const AdminPanel = lazy(() => import("@/components/ui/demo"));
+const ContactModal = lazy(() => import("./components/ContactModal"));
 
 const PAGE_META = {
   "/": {
@@ -185,18 +185,71 @@ function AppShell({
   handlePreloaderComplete,
 }) {
   const location = useLocation();
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return window.matchMedia("(max-width: 640px)").matches;
+  });
   const isAdminRoute = isAdminPanelPath(location.pathname);
   const isKnownPublicRoute =
     location.pathname === "/" || location.pathname === "/terms" || location.pathname === "/privacy";
   const isNotFoundRoute = !isAdminRoute && !isKnownPublicRoute;
+  const shouldHideSiteChrome = isAdminRoute || isNotFoundRoute;
   const shouldSkipPreloader = isAdminRoute || isNotFoundRoute;
   const showPreloader = isPreloaderVisible && !shouldSkipPreloader;
+  const preloaderConfig = useMemo(
+    () =>
+      isMobile
+        ? {
+          pixelSteps: 9,
+          maxParticles: 2200,
+          fontScale: 0.82,
+          wordDurationMs: 3600,
+          maxSettleWaitMs: 650,
+        }
+        : {
+          pixelSteps: 8,
+          maxParticles: 4600,
+          fontScale: 0.65,
+          wordDurationMs: 4200,
+          maxSettleWaitMs: 800,
+        },
+    [isMobile]
+  );
 
   useEffect(() => {
     if (shouldSkipPreloader && isPreloaderVisible) {
       handlePreloaderComplete({ immediate: true });
     }
   }, [shouldSkipPreloader, isPreloaderVisible, handlePreloaderComplete]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+
+    const mobileQuery = window.matchMedia("(max-width: 640px)");
+    const handleMobileQueryChange = (event) => {
+      setIsMobile(event.matches);
+    };
+
+    setIsMobile(mobileQuery.matches);
+
+    if (typeof mobileQuery.addEventListener === "function") {
+      mobileQuery.addEventListener("change", handleMobileQueryChange);
+    } else if (typeof mobileQuery.addListener === "function") {
+      mobileQuery.addListener(handleMobileQueryChange);
+    }
+
+    return () => {
+      if (typeof mobileQuery.removeEventListener === "function") {
+        mobileQuery.removeEventListener("change", handleMobileQueryChange);
+      } else if (typeof mobileQuery.removeListener === "function") {
+        mobileQuery.removeListener(handleMobileQueryChange);
+      }
+    };
+  }, []);
 
   return (
     <>
@@ -209,22 +262,23 @@ function AppShell({
           Skip to content
         </a>
 
-        {!isAdminRoute ? <GooeyNavbar links={navLinks} /> : null}
+        {!shouldHideSiteChrome ? <GooeyNavbar links={navLinks} /> : null}
         <AppRoutes />
-        {!isAdminRoute ? <Footer /> : null}
-        <ContactModal />
+        {!shouldHideSiteChrome ? <Footer /> : null}
+        <Suspense fallback={null}>
+          <ContactModal />
+        </Suspense>
       </div>
 
       {showPreloader ? (
         <ParticleTextEffect
           words={["SellestialDevs", "Welcomes You"]}
           fullscreen
+          {...preloaderConfig}
           loopWords={false}
-          wordDurationMs={5200}
           settleRatioThreshold={0.9}
           settleDistanceThreshold={3.2}
           settleSpeedThreshold={0.55}
-          maxSettleWaitMs={800}
           showInstructions={false}
           onComplete={handlePreloaderComplete}
           className={`fixed inset-0 z-[4000] transition-opacity duration-700 ${isPreloaderFading ? "pointer-events-none opacity-0" : "opacity-100"
@@ -308,6 +362,25 @@ export default function App() {
       document.body.style.overflow = previousOverflow;
     };
   }, [isPreloaderVisible]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const preloadContactModal = () => {
+      import("./components/ContactModal");
+    };
+
+    let idleId;
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(preloadContactModal, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    idleId = window.setTimeout(preloadContactModal, 240);
+    return () => window.clearTimeout(idleId);
+  }, []);
 
   return (
     <Router>

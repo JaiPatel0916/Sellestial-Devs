@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { motion } from "framer-motion";
 import { twMerge } from "tailwind-merge";
 
@@ -34,23 +33,15 @@ export const Radar = ({
         className
       )}
     >
-      <style>{`
-        @keyframes radar-spin {
-          from { transform: rotate(20deg); }
-          to   { transform: rotate(380deg); }
-        }
-        .animate-radar-spin {
-          animation: radar-spin 10s linear infinite;
-        }
-      `}</style>
-
-      <div
+      <motion.div
         style={{ transformOrigin: "right center", width: `${sweepWidth}px` }}
-        className="animate-radar-spin absolute right-1/2 top-1/2 z-40 flex h-[5px] -translate-y-1/2 items-end justify-center overflow-hidden bg-transparent"
+        animate={{ rotate: [20, 380] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+        className="absolute right-1/2 top-1/2 z-40 flex h-[5px] -translate-y-1/2 items-end justify-center overflow-hidden bg-transparent"
         aria-hidden
       >
         <div className="relative z-40 h-px w-full bg-gradient-to-r from-transparent via-sky-500 to-transparent" />
-      </div>
+      </motion.div>
 
       {circles.map((_, idx) => (
         <Circle
@@ -78,6 +69,19 @@ export const IconContainer = ({
   className,
   ...rest
 }) => {
+  const pulseAnimate = active
+    ? {
+        opacity: [0.32, 0.65, 0.32],
+        scale: [0.9, 1.1, 0.9],
+      }
+    : {
+        opacity: 0.14,
+        scale: 1,
+      };
+  const pulseTransition = active
+    ? { duration: 2.6, repeat: Infinity, delay: delay ?? 0 }
+    : { duration: 0.2 };
+
   return (
     <motion.button
       type="button"
@@ -89,19 +93,16 @@ export const IconContainer = ({
       onClick={onClick}
       aria-haspopup="dialog"
       className={twMerge(
-        "group relative z-50 flex flex-col items-center justify-center space-y-3 outline-none",
+        "group relative z-50 flex flex-col items-center justify-center space-y-1.5 sm:space-y-3 outline-none",
         className
       )}
       {...rest}
     >
       <motion.div
-        animate={{
-          opacity: active ? [0.32, 0.65, 0.32] : [0.12, 0.24, 0.12],
-          scale: active ? [0.9, 1.1, 0.9] : [0.96, 1.04, 0.96],
-        }}
-        transition={{ duration: 2.6, repeat: Infinity, delay: delay ?? 0 }}
+        animate={pulseAnimate}
+        transition={pulseTransition}
         className={twMerge(
-          "pointer-events-none absolute top-7 h-20 w-20 -translate-y-1/2 rounded-full border",
+          "pointer-events-none absolute top-6 sm:top-7 h-14 w-14 sm:h-20 sm:w-20 -translate-y-1/2 rounded-full border",
           active ? "border-cyan-200/40" : "border-cyan-200/10"
         )}
         aria-hidden
@@ -109,15 +110,15 @@ export const IconContainer = ({
 
       <div
         className={twMerge(
-          "relative flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-700 bg-slate-800/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_32px_rgba(2,8,23,0.35)] transition-all duration-300",
+          "relative flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-xl sm:rounded-2xl border border-slate-700 bg-slate-800/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_32px_rgba(2,8,23,0.35)] transition-all duration-300",
           active
             ? "border-cyan-200/55 bg-slate-800 text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_28px_rgba(34,211,238,0.18)]"
             : "text-slate-400 group-hover:border-cyan-200/35 group-hover:text-cyan-100"
         )}
       >
-        <div className="absolute inset-[7px] rounded-[1rem] border border-white/5" aria-hidden />
+        <div className="absolute inset-[5px] sm:inset-[7px] rounded-[0.7rem] sm:rounded-[1rem] border border-white/5" aria-hidden />
         {icon || (
-          <svg className="h-8 w-8 text-slate-600" fill="currentColor" viewBox="0 0 20 20">
+          <svg className="h-6 w-6 sm:h-8 sm:w-8 text-slate-600" fill="currentColor" viewBox="0 0 20 20">
             <path
               fillRule="evenodd"
               d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"
@@ -130,7 +131,7 @@ export const IconContainer = ({
       <div className="rounded-md px-2 py-1">
         <div
           className={twMerge(
-            "text-center text-sm font-bold text-slate-400 transition-colors duration-300",
+            "text-center text-[10px] leading-tight sm:text-sm font-bold text-slate-400 transition-colors duration-300 whitespace-nowrap",
             active ? "text-cyan-100" : "group-hover:text-slate-200"
           )}
         >
