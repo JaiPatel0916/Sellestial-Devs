@@ -189,6 +189,7 @@ function AppShell({
   const isKnownPublicRoute =
     location.pathname === "/" || location.pathname === "/terms" || location.pathname === "/privacy";
   const isNotFoundRoute = !isAdminRoute && !isKnownPublicRoute;
+  const shouldHideSiteChrome = isAdminRoute || isNotFoundRoute;
   const shouldSkipPreloader = isAdminRoute || isNotFoundRoute;
   const showPreloader = isPreloaderVisible && !shouldSkipPreloader;
 
@@ -209,9 +210,9 @@ function AppShell({
           Skip to content
         </a>
 
-        {!isAdminRoute ? <GooeyNavbar links={navLinks} /> : null}
+        {!shouldHideSiteChrome ? <GooeyNavbar links={navLinks} /> : null}
         <AppRoutes />
-        {!isAdminRoute ? <Footer /> : null}
+        {!shouldHideSiteChrome ? <Footer /> : null}
         <Suspense fallback={null}>
           <ContactModal />
         </Suspense>
