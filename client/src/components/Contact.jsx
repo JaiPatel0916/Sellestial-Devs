@@ -196,6 +196,10 @@ export default function Contact() {
                 </a>
               </li>
             </ul>
+
+            <div className="mt-5 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-100">
+              MSME Registered Company
+            </div>
           </article>
 
           <article className="surface-card p-5 sm:p-6">

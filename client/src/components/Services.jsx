@@ -3,7 +3,8 @@ import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from 
 import { AiFillDollarCircle } from "react-icons/ai";
 import { BiSolidReport } from "react-icons/bi";
 import { BsClipboardDataFill } from "react-icons/bs";
-import { HiDocumentReport, HiDocumentText } from "react-icons/hi";
+import { FaBullhorn, FaPaintBrush, FaRobot, FaVideo } from "react-icons/fa";
+import { HiDocumentText } from "react-icons/hi";
 import { HiMiniDocumentArrowUp } from "react-icons/hi2";
 import { RiFilePaper2Fill } from "react-icons/ri";
 import { IconContainer, Radar } from "@/components/ui/radar-effect";
@@ -35,7 +36,7 @@ const services = [
     radarLabel: "Web Development",
     Icon: HiDocumentText,
     badgeClassName: "border-cyan-300/25 bg-cyan-300/10 text-cyan-100",
-    position: polarToPoint(128, 500),
+    position: polarToPoint(125, 500),
     longDescription:
       "We build polished marketing sites, landing pages, and custom frontends with strong performance, clean component structure, and clear handoff for future updates.",
     bullets: [
@@ -51,7 +52,7 @@ const services = [
     radarLabel: "Mobile apps",
     Icon: AiFillDollarCircle,
     badgeClassName: "border-emerald-300/25 bg-emerald-300/10 text-emerald-100",
-    position: polarToPoint(90, 468),
+    position: polarToPoint(95, 468),
     longDescription:
       "For product teams expanding beyond the browser, we help define mobile-ready interfaces, interaction flows, and scalable UI patterns that translate well across platforms.",
     bullets: [
@@ -67,7 +68,7 @@ const services = [
     radarLabel: "Designing",
     Icon: BsClipboardDataFill,
     badgeClassName: "border-fuchsia-300/25 bg-fuchsia-300/10 text-fuchsia-100",
-    position: polarToPoint(52, 500),
+    position: polarToPoint(65, 500),
     longDescription:
       "We shape interfaces through hierarchy, typography, spacing, and motion so the product looks sharp, reads quickly, and supports your business goals.",
     bullets: [
@@ -99,29 +100,13 @@ const services = [
     radarLabel: "Server management",
     Icon: HiMiniDocumentArrowUp,
     badgeClassName: "border-sky-300/25 bg-sky-300/10 text-sky-100",
-    position: polarToPoint(40, 346),
+    position: polarToPoint(50, 346),
     longDescription:
       "From deployment pipelines and environment setup to uptime-minded production workflows, we help keep the application stable and easier to operate.",
     bullets: [
       "Deployment and hosting support",
       "Environment and domain setup",
       "Operational cleanup and monitoring basics",
-    ],
-  },
-  {
-    id: "github-integration",
-    title: "GitHub Integration",
-    subtitle: "Structured collaboration, code review flow, and shipping discipline.",
-    radarLabel: "GitHub Integration",
-    Icon: HiDocumentReport,
-    badgeClassName: "border-slate-200/20 bg-slate-200/10 text-slate-100",
-    position: polarToPoint(160, 430),
-    longDescription:
-      "We set up repo conventions, branching flow, review practices, and delivery structure so the product team can move faster with less confusion.",
-    bullets: [
-      "Repository and branch strategy",
-      "PR and review workflow setup",
-      "Cleaner delivery coordination",
     ],
   },
   {
@@ -138,6 +123,71 @@ const services = [
       "Headless CMS wiring",
       "Editor-friendly content models",
       "Content publishing workflows",
+    ],
+  },
+  {
+    id: "graphic-designing",
+    title: "Graphic Designing",
+    subtitle: "Branded visuals that strengthen your identity across digital channels.",
+    radarLabel: "Graphic Designing",
+    Icon: FaPaintBrush,
+    badgeClassName: "border-indigo-300/25 bg-indigo-300/10 text-indigo-100",
+    position: polarToPoint(110, 390),
+    longDescription:
+      "We design social creatives, catalogs, campaign graphics, and branded marketing assets that stay visually consistent with your website and product identity.",
+    bullets: [
+      "Brand-aligned social media creatives",
+      "Catalog service for product books and company profiles",
+      "Ad and campaign graphic assets",
+      "Visual consistency across touchpoints",
+    ],
+  },
+  {
+    id: "video-editing",
+    title: "Video Editing",
+    subtitle: "Short-form and promotional edits tailored for performance and engagement.",
+    radarLabel: "Video Editing",
+    Icon: FaVideo,
+    badgeClassName: "border-violet-300/25 bg-violet-300/10 text-violet-100",
+    position: polarToPoint(80, 390),
+    longDescription:
+      "We produce clean, brand-focused edits for reels, ads, and explainer videos with pacing, transitions, and subtitles optimized for modern platforms.",
+    bullets: [
+      "Reels, shorts, and ad edits",
+      "Brand-consistent transitions and cuts",
+      "Subtitle and format optimization",
+    ],
+  },
+  {
+    id: "digital-marketing",
+    title: "Digital Marketing",
+    subtitle: "Campaign strategy and execution designed for measurable growth.",
+    radarLabel: "Digital Marketing",
+    Icon: FaBullhorn,
+    badgeClassName: "border-lime-300/25 bg-lime-300/10 text-lime-100",
+    position: polarToPoint(155, 430),
+    longDescription:
+      "From campaign planning to optimization loops, we help brands run digital marketing efforts with clearer targeting, stronger messaging, and better conversion tracking.",
+    bullets: [
+      "Campaign strategy and launch planning",
+      "Audience targeting and ad optimization",
+      "Landing page and funnel alignment",
+    ],
+  },
+  {
+    id: "ai-ml-integration",
+    title: "AI/ML Integration",
+    subtitle: "Practical AI features integrated into products and business workflows.",
+    radarLabel: "AI/ML Integration",
+    Icon: FaRobot,
+    badgeClassName: "border-teal-300/25 bg-teal-300/10 text-teal-100",
+    position: polarToPoint(35, 500),
+    longDescription:
+      "We integrate AI-powered capabilities such as assistants, automation, and intelligent data workflows in ways that are secure, maintainable, and aligned with business goals.",
+    bullets: [
+      "AI assistant and chatbot integration",
+      "Workflow automation with model APIs",
+      "Use-case validation and safe rollout",
     ],
   },
 ];
