@@ -23,6 +23,7 @@ const socialLinks = [
 
 const FOOTER_VIEWPORT = { once: true, amount: 0.2, margin: "0px 0px -10% 0px" };
 const CURRENT_YEAR = new Date().getFullYear();
+const MSME_STATUS = "MSME Registered Company";
 
 export default function Footer() {
   const reduceMotion = useReducedMotion();
@@ -74,6 +75,9 @@ export default function Footer() {
           <h2 className="text-2xl font-black text-white">Sellestial Devs</h2>
           <p className="mt-3 max-w-md text-sm leading-7 text-slate-300">
             We craft high-performing websites with intentional UX, technical depth, and SEO readiness.
+          </p>
+          <p className="mt-4 inline-flex rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-100">
+            {MSME_STATUS}
           </p>
           <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
             {socialLinks.map((social) => (

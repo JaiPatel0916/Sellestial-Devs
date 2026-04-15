@@ -7,6 +7,17 @@ const metrics = [
   { label: "Post Launch", value: "Dedicated Support" },
 ];
 
+const trustBadges = [
+  {
+    label: "High Impact Websites",
+    className: "border-cyan-200/30 bg-cyan-300/10 text-cyan-100",
+  },
+  {
+    label: "MSME Registered Company",
+    className: "border-emerald-200/35 bg-emerald-300/12 text-emerald-100",
+  },
+];
+
 export default function LandingPage() {
   const reduceMotion = useReducedMotion();
 
@@ -23,14 +34,21 @@ export default function LandingPage() {
 
       <div className="pointer-events-none relative z-20 mx-auto flex w-full max-w-7xl flex-col justify-center gap-10 lg:min-h-[calc(100svh-8.5rem)] lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
-          <motion.p
+          <motion.div
             initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-200/30 bg-cyan-300/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-100 sm:mb-5 sm:text-xs"
+            className="mb-4 flex flex-wrap items-center gap-2 sm:mb-5"
           >
-            High Impact Websites
-          </motion.p>
+            {trustBadges.map((badge) => (
+              <span
+                key={badge.label}
+                className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] sm:text-xs ${badge.className}`}
+              >
+                {badge.label}
+              </span>
+            ))}
+          </motion.div>
 
           <motion.h1
             id="hero-heading"
