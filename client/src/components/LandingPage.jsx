@@ -25,7 +25,7 @@ export default function LandingPage() {
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="hero-noise relative overflow-hidden bg-slate-900 px-4 pb-12 pt-24 sm:px-6 md:px-10 md:pt-18 lg:px-16 lg:pb-28 lg:pt-10"
+      className="hero-noise relative overflow-hidden bg-black px-4 pb-12 pt-24 sm:px-6 md:px-10 md:pt-18 lg:px-16 lg:pb-28 lg:pt-10"
     >
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
         <Boxes className="opacity-65" />

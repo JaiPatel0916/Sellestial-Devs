@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { Instagram, Linkedin } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import sdLogo from "../assets/sd logo.png";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -14,10 +16,12 @@ const socialLinks = [
   {
     label: "Instagram",
     href: "https://www.instagram.com/sellestial_devs?igsh=MWdrZGFxcGVic3lwcw==",
+    icon: Instagram,
   },
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com",
+    href: "https://www.linkedin.com/company/sellestialdevs",
+    icon: Linkedin,
   },
 ];
 
@@ -72,7 +76,28 @@ export default function Footer() {
         className="mx-auto grid max-w-7xl gap-8 sm:gap-10 md:grid-cols-[1.2fr_0.8fr_0.8fr]"
       >
         <div>
-          <h2 className="text-2xl font-black text-white">Sellestial Devs</h2>
+          <a
+            href="/"
+            onClick={handleQuickNav("/")}
+            className="group inline-flex items-center gap-3 rounded-lg px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"
+            aria-label="Sellestial Devs home"
+          >
+            <div className="grid h-12 w-14 place-items-center rounded-xl border border-cyan-300/35 bg-gradient-to-br from-cyan-300/20 via-sky-300/10 to-emerald-300/10 p-1">
+              <img
+                src={sdLogo}
+                alt="Sellestial Devs logo"
+                className="h-full w-full object-contain"
+                loading="lazy"
+                decoding="async"
+                width="56"
+                height="48"
+              />
+            </div>
+            <div>
+              <div className="text-base font-semibold uppercase tracking-[0.25em] text-cyan-200/85">Sellestial</div>
+              <div className="text-xs text-slate-300">Digital Product Studio</div>
+            </div>
+          </a>
           <p className="mt-3 max-w-md text-sm leading-7 text-slate-300">
             We craft high-performing websites with intentional UX, technical depth, and SEO readiness.
           </p>
@@ -86,9 +111,10 @@ export default function Footer() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-100 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"
+                aria-label={`Visit Sellestial Devs on ${social.label}`}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-slate-100 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"
               >
-                {social.label}
+                <social.icon className="h-4 w-4" aria-hidden />
               </a>
             ))}
           </div>

@@ -1,10 +1,14 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { FocusRail } from "@/components/ui/focus-rail";
+import { cn } from "@/lib/utils";
 import project1Image from "../assets/Project1.png";
 import project2Image from "../assets/Project2.png";
 import project3Image from "../assets/Project3.png";
 
 const projectCards = [
   {
+    id: "apna-kabadi-wala",
     image: project1Image,
     title: "Apna Kabadi Wala",
     description:
@@ -13,6 +17,7 @@ const projectCards = [
     external: true,
   },
   {
+    id: "dr-shiv-clinic",
     image: project2Image,
     title: "Dr. Shiv Clinic",
     description:
@@ -21,6 +26,7 @@ const projectCards = [
     external: true,
   },
   {
+    id: "next-launch",
     image: project3Image,
     title: "Next Launch",
     description:
@@ -29,8 +35,6 @@ const projectCards = [
     external: false,
   },
 ];
-
-const CARD_VIEWPORT = { once: true, amount: 0.22, margin: "0px 0px -10% 0px" };
 
 export default function Projects() {
   const reduceMotion = useReducedMotion();
@@ -49,7 +53,7 @@ export default function Projects() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6 }}
-          className="mb-10 flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"
+          className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"
         >
           <div className="max-w-3xl">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200">Portfolio</p>
@@ -66,20 +70,26 @@ export default function Projects() {
           </a>
         </motion.div>
 
-        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {projectCards.map((project, index) => {
-            return (
-              <motion.a
-                key={project.title}
+        <motion.div
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55 }}
+        >
+          <FocusRail
+            items={projectCards}
+            renderCard={(project, { isCenter }) => (
+              <a
                 href={project.link}
                 target={project.external ? "_blank" : undefined}
                 rel={project.external ? "noopener noreferrer" : undefined}
                 aria-label={`Open ${project.title}`}
-                initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={CARD_VIEWPORT}
-                transition={{ duration: 0.55, delay: index * 0.08 }}
-                className="surface-card group block h-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"
+                tabIndex={isCenter ? 0 : -1}
+                className={cn(
+                  "surface-card group block h-full overflow-hidden transition-transform duration-300",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70",
+                  isCenter ? "pointer-events-auto" : "pointer-events-none"
+                )}
               >
                 <div className="relative aspect-[16/10] overflow-hidden sm:aspect-[16/9]">
                   <img
@@ -90,9 +100,10 @@ export default function Projects() {
                     width="1200"
                     height="700"
                     sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 92vw"
-                    className={`h-full w-full object-cover transition duration-700 ${
-                      reduceMotion ? "" : "group-hover:scale-105"
-                    }`}
+                    className={cn(
+                      "h-full w-full object-cover transition duration-700",
+                      isCenter && !reduceMotion ? "group-hover:scale-105" : ""
+                    )}
                   />
                   <div
                     className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"
@@ -106,13 +117,13 @@ export default function Projects() {
 
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-200">
                     View project
-                    <span aria-hidden>-&gt;</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden />
                   </span>
                 </div>
-              </motion.a>
-            );
-          })}
-        </div>
+              </a>
+            )}
+          />
+        </motion.div>
       </div>
     </section>
   );
