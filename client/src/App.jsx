@@ -22,60 +22,325 @@ const NotFound = lazy(() => import("./components/NotFound"));
 const AdminPanel = lazy(() => import("@/components/ui/demo"));
 const ContactModal = lazy(() => import("./components/ContactModal"));
 
+const SITE_URL = "https://www.sellestial.dev";
+const DEFAULT_OG_IMAGE = `${SITE_URL}/logo2.png`;
+const PUBLIC_ROBOTS = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
+const PRIVATE_ROBOTS = "noindex,nofollow,noarchive,nosnippet,max-image-preview:none";
+const BRAND_NAME = "Sellestial Devs";
+const BRAND_AND_SERVICE_KEYWORDS = [
+  "sellestial",
+  "sellestialdevs",
+  "sellestial devs",
+  "sellestial dev",
+  "website development",
+  "software solutions",
+  "software soltions",
+  "web development company",
+  "ui ux design",
+  "technical seo",
+  "react development",
+  "vite development",
+  "digital marketing services",
+  "cms integration",
+  "server management",
+  "ai ml integration",
+  "graphic design services",
+  "video editing services",
+].join(", ");
+
+const HOME_SERVICES = [
+  {
+    name: "Website development",
+    description: "Conversion-focused websites with high performance and modern front-end engineering.",
+  },
+  {
+    name: "Software solutions",
+    description: "Custom product and workflow solutions for business growth and operations.",
+  },
+  {
+    name: "UI/UX design",
+    description: "Premium interface design systems optimized for trust and conversion.",
+  },
+  {
+    name: "Technical SEO",
+    description: "On-page, metadata, structured data, and crawlability optimization.",
+  },
+  {
+    name: "CMS integration",
+    description: "Editor-friendly content workflows without sacrificing performance.",
+  },
+  {
+    name: "Digital marketing",
+    description: "Performance marketing support with campaign and funnel alignment.",
+  },
+];
+
+const HOME_FAQ = [
+  {
+    question: "What services does Sellestial Devs provide?",
+    answer:
+      "Sellestial Devs provides website development, software solutions, UI/UX design, technical SEO, CMS integration, and digital marketing support.",
+  },
+  {
+    question: "Do you build SEO-friendly websites from the start?",
+    answer:
+      "Yes. Each project includes technical SEO fundamentals such as metadata, structured data, crawlability checks, and performance optimization.",
+  },
+  {
+    question: "Can Sellestial Devs help with redesign and performance improvements?",
+    answer:
+      "Yes. Existing websites can be redesigned and optimized for better speed, UX clarity, and conversion flow without disrupting critical functionality.",
+  },
+  {
+    question: "How can clients contact Sellestial Devs for a project?",
+    answer:
+      "Clients can submit the contact form on the website or reach out directly by email at sellestialdevs@gmail.com and phone at +91 75880 21308.",
+  },
+];
+
+function buildRouteSchema({ normalizedPath, title, description, canonicalHref, robotsDirective }) {
+  if (robotsDirective.startsWith("noindex")) {
+    return null;
+  }
+
+  const pageId = normalizedPath === "/" ? `${SITE_URL}/#webpage` : `${canonicalHref}#webpage`;
+
+  const baseWebPage = {
+    "@type": "WebPage",
+    "@id": pageId,
+    url: canonicalHref,
+    name: title,
+    description,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#service` },
+    inLanguage: "en-IN",
+  };
+
+  if (normalizedPath === "/") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        baseWebPage,
+        {
+          "@type": "ItemList",
+          "@id": `${SITE_URL}/#service-list`,
+          name: "Sellestial Devs services",
+          itemListElement: HOME_SERVICES.map((service, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "Service",
+              name: service.name,
+              description: service.description,
+              provider: { "@id": `${SITE_URL}/#organization` },
+            },
+          })),
+        },
+        {
+          "@type": "FAQPage",
+          "@id": `${SITE_URL}/#faq`,
+          mainEntity: HOME_FAQ.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        },
+      ],
+    };
+  }
+
+  const cleanLabel = normalizedPath.replace("/", "").replace(/-/g, " ");
+  const routeLabel = cleanLabel ? cleanLabel.charAt(0).toUpperCase() + cleanLabel.slice(1) : "Home";
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      baseWebPage,
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalHref}#breadcrumbs`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: routeLabel,
+            item: canonicalHref,
+          },
+        ],
+      },
+    ],
+  };
+}
+
 const PAGE_META = {
   "/": {
-    title: "Sellestial Devs | UI/UX, Development, SEO",
+    title: "Sellestial Devs | Website Development, Software Solutions, UI/UX & SEO",
     description:
-      "Sellestial Devs creates conversion-ready websites with premium UI/UX, strong performance, and technical SEO built in.",
+      "Sellestial Devs builds conversion-focused websites and software solutions with premium UI/UX, high performance, and technical SEO.",
+    keywords: BRAND_AND_SERVICE_KEYWORDS,
+    robots: PUBLIC_ROBOTS,
+    ogType: "website",
   },
   "/terms": {
     title: "Terms and Conditions | Sellestial Devs",
     description:
       "Read Sellestial Devs terms and conditions for project scope, delivery, pricing, ownership, and support policies.",
+    keywords: "sellestial devs terms and conditions, project terms, service agreement",
+    robots: PUBLIC_ROBOTS,
+    ogType: "article",
   },
   "/privacy": {
     title: "Privacy Policy | Sellestial Devs",
     description:
       "Learn how Sellestial Devs handles contact data, analytics data, security, and privacy rights.",
+    keywords: "sellestial devs privacy policy, data privacy, data protection",
+    robots: PUBLIC_ROBOTS,
+    ogType: "article",
   },
   [ADMIN_PANEL_PATH]: {
     title: "Admin Panel | Sellestial Devs",
     description: "Manage pricing, promo codes, visitors, and contact requests for Sellestial Devs.",
+    keywords: "sellestial devs admin panel",
+    robots: PRIVATE_ROBOTS,
+    ogType: "website",
+    canonical: `${SITE_URL}/`,
   },
 };
 
 const NOT_FOUND_META = {
-  title: "404 | Sellestial Devs",
+  title: "Page Not Found | Sellestial Devs",
   description: "The requested page does not exist.",
+  keywords: "sellestial devs",
+  robots: PRIVATE_ROBOTS,
+  ogType: "website",
+  canonical: `${SITE_URL}/`,
 };
 
 function RouteMeta() {
   const location = useLocation();
 
   useEffect(() => {
-    const current = PAGE_META[location.pathname] || NOT_FOUND_META;
+    const normalizedPath =
+      location.pathname === "/" ? "/" : location.pathname.replace(/\/+$/, "");
+
+    const current = PAGE_META[normalizedPath] || NOT_FOUND_META;
     document.title = current.title;
 
-    let desc = document.querySelector('meta[name="description"]');
-    if (!desc) {
-      desc = document.createElement("meta");
-      desc.setAttribute("name", "description");
-      document.head.appendChild(desc);
-    }
-    desc.setAttribute("content", current.description);
+    const upsertMeta = (attribute, key, content) => {
+      let element = document.querySelector(`meta[${attribute}="${key}"]`);
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+      }
+      element.setAttribute("content", content);
+    };
+
+    const upsertJsonLd = (key, data) => {
+      const selector = `script[type="application/ld+json"][data-seo-schema="${key}"]`;
+      let element = document.querySelector(selector);
+
+      if (!data) {
+        if (element) {
+          element.remove();
+        }
+        return;
+      }
+
+      const nextPayload = JSON.stringify(data);
+      if (!element) {
+        element = document.createElement("script");
+        element.setAttribute("type", "application/ld+json");
+        element.setAttribute("data-seo-schema", key);
+        element.textContent = nextPayload;
+        document.head.appendChild(element);
+        return;
+      }
+
+      if (element.textContent !== nextPayload) {
+        element.textContent = nextPayload;
+      }
+    };
+
+    const upsertLink = (selector, attributes) => {
+      let element = document.querySelector(selector);
+      if (!element) {
+        element = document.createElement("link");
+        document.head.appendChild(element);
+      }
+      Object.entries(attributes).forEach(([name, value]) => {
+        element.setAttribute(name, value);
+      });
+    };
 
     const canonicalHref =
-      location.pathname === "/"
-        ? "https://www.sellestial.dev/"
-        : `https://www.sellestials.com${location.pathname}`;
+      current.canonical ||
+      (normalizedPath === "/" ? `${SITE_URL}/` : `${SITE_URL}${normalizedPath}`);
 
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute("href", canonicalHref);
+    const robotsDirective = current.robots || PUBLIC_ROBOTS;
+    const keywords = current.keywords || BRAND_AND_SERVICE_KEYWORDS;
+    const socialTitle = current.socialTitle || current.title;
+    const socialDescription = current.socialDescription || current.description;
+    const routeSchema = buildRouteSchema({
+      normalizedPath,
+      title: current.title,
+      description: current.description,
+      canonicalHref,
+      robotsDirective,
+    });
+
+    document.documentElement.setAttribute("lang", "en-IN");
+
+    upsertMeta("name", "description", current.description);
+    upsertMeta("name", "keywords", keywords);
+    upsertMeta("name", "robots", robotsDirective);
+    upsertMeta("name", "googlebot", robotsDirective);
+    upsertMeta("name", "author", BRAND_NAME);
+    upsertMeta("name", "publisher", BRAND_NAME);
+
+    upsertMeta("property", "og:type", current.ogType || "website");
+    upsertMeta("property", "og:site_name", BRAND_NAME);
+    upsertMeta("property", "og:locale", "en_IN");
+    upsertMeta("property", "og:locale:alternate", "en_US");
+    upsertMeta("property", "og:title", socialTitle);
+    upsertMeta("property", "og:description", socialDescription);
+    upsertMeta("property", "og:url", canonicalHref);
+    upsertMeta("property", "og:image", DEFAULT_OG_IMAGE);
+    upsertMeta("property", "og:image:alt", "Sellestial Devs website development and software solutions");
+
+    upsertMeta("name", "twitter:card", "summary_large_image");
+    upsertMeta("name", "twitter:title", socialTitle);
+    upsertMeta("name", "twitter:description", socialDescription);
+    upsertMeta("name", "twitter:image", DEFAULT_OG_IMAGE);
+    upsertMeta("name", "twitter:image:alt", "Sellestial Devs website development and software solutions");
+
+    upsertLink('link[rel="canonical"]', {
+      rel: "canonical",
+      href: canonicalHref,
+    });
+
+    upsertLink('link[rel="alternate"][hreflang="en-IN"]', {
+      rel: "alternate",
+      hreflang: "en-IN",
+      href: canonicalHref,
+    });
+
+    upsertLink('link[rel="alternate"][hreflang="x-default"]', {
+      rel: "alternate",
+      hreflang: "x-default",
+      href: `${SITE_URL}/`,
+    });
+
+    upsertJsonLd("route", routeSchema);
   }, [location.pathname]);
 
   return null;

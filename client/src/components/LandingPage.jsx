@@ -9,10 +9,6 @@ const metrics = [
 
 const trustBadges = [
   {
-    label: "High Impact Websites",
-    className: "border-cyan-200/30 bg-cyan-300/10 text-cyan-100",
-  },
-  {
     label: "MSME Registered Company",
     className: "border-emerald-200/35 bg-emerald-300/12 text-emerald-100",
   },
