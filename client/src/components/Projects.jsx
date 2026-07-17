@@ -26,12 +26,12 @@ const projectCards = [
     external: true,
   },
   {
-    id: "next-launch",
+    id: "smarttable",
     image: project3Image,
-    title: "Next Launch",
+    title: "SmartTable",
     description:
-      "New production build in progress with richer product storytelling and dynamic content sections.",
-    link: "#contact",
+      "SaaS platform for schools and colleges with erp features and conflict free Timetable management.",
+    link: "https://smarttable-management.netlify.app/",
     external: false,
   },
 ];
