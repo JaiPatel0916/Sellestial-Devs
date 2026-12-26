@@ -1,48 +1,33 @@
-﻿import jwt from "jsonwebtoken";
+import { verifyAccessToken } from "../utils/tokens.js";
 
-const getAccessSecret = () => process.env.ACCESS_TOKEN_SECRET || "";
-const getIssuer = () => process.env.TOKEN_ISSUER || "sellestialdevs";
-
-const getAccessToken = (req) => req.cookies?.access_token;
-
-export const requireAuth = (req, res, next) => {
-  const token = getAccessToken(req);
-
+const readUser = (req) => {
+  const token = req.cookies?.access_token;
   if (!token) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return null;
   }
 
   try {
-    const payload = jwt.verify(token, getAccessSecret(), { issuer: getIssuer() });
-    req.user = {
-      id: payload.sub,
-      role: payload.role,
-      email: payload.email,
-    };
-    return next();
+    const payload = verifyAccessToken(token);
+    return { id: payload.sub, role: payload.role, email: payload.email };
   } catch {
-    return res.status(401).json({ error: "Unauthorized" });
+    return null;
   }
 };
 
+export const requireAuth = (req, res, next) => {
+  const user = readUser(req);
+  if (!user) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  req.user = user;
+  return next();
+};
+
 export const optionalAuth = (req, res, next) => {
-  const token = getAccessToken(req);
-
-  if (!token) {
-    return next();
+  const user = readUser(req);
+  if (user) {
+    req.user = user;
   }
-
-  try {
-    const payload = jwt.verify(token, getAccessSecret(), { issuer: getIssuer() });
-    req.user = {
-      id: payload.sub,
-      role: payload.role,
-      email: payload.email,
-    };
-  } catch {
-    // ignore invalid token
-  }
-
   return next();
 };
 

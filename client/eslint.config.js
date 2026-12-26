@@ -3,23 +3,14 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import { defineConfig, globalIgnores } from "eslint/config";
 
-const browserGlobals = {
-  window: "readonly",
-  document: "readonly",
-  navigator: "readonly",
-  localStorage: "readonly",
-  sessionStorage: "readonly",
-  Element: "readonly",
-  URL: "readonly",
-  fetch: "readonly",
-  IntersectionObserver: "readonly",
-  requestAnimationFrame: "readonly",
-  cancelAnimationFrame: "readonly",
-  setTimeout: "readonly",
-  clearTimeout: "readonly",
-  performance: "readonly",
-  console: "readonly",
-};
+const browserGlobals = Object.fromEntries(
+  [
+    "AbortSignal", "Element", "HTMLElement", "Image", "IntersectionObserver", "MutationObserver",
+    "ResizeObserver", "TextEncoder", "URL", "URLSearchParams", "cancelAnimationFrame", "clearTimeout",
+    "console", "crypto", "document", "fetch", "localStorage", "navigator", "performance",
+    "requestAnimationFrame", "sessionStorage", "setTimeout", "window", "__ADMIN_ROUTE_HASH__",
+  ].map((name) => [name, "readonly"])
+);
 
 export default defineConfig([
   globalIgnores(["dist"]),
@@ -36,7 +27,11 @@ export default defineConfig([
     },
     rules: {
       "react-refresh/only-export-components": "off",
-      "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^[A-Z_]|^motion$" }],
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_|^[A-Z]", varsIgnorePattern: "^[A-Z_]|^motion$" }],
     },
+  },
+  {
+    files: ["vite.config.js"],
+    languageOptions: { globals: { process: "readonly" } },
   },
 ]);

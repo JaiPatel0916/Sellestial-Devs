@@ -1,115 +1,56 @@
-﻿import { apiRequest } from "./api";
+import { TRACK_KEY_PREFIX, VISITOR_KEY } from "@/lib/consent";
+import { local, session } from "@/lib/storage";
+import { apiRequest } from "./api";
 
-const VISITOR_KEY = "sellestials_visitor_id";
-const TRACK_KEY_PREFIX = "sellestials_track_";
-const TRACK_DEDUPE_MS = 150000; 
-const inFlightTrackKeys = new Set();
+const TRACK_DEDUPE_MS = 150000;
+const inFlight = new Set();
 
-const generateId = () => {
-  if (typeof window !== "undefined" && window.crypto?.randomUUID) {
-    return window.crypto.randomUUID();
-  }
+const generateId = () =>
+  window.crypto?.randomUUID?.() || `v_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
 
-  return `v_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
-};
+const clamp = (value, max) => String(value || "").trim().slice(0, max);
 
-const clampString = (value, max) => {
-  if (!value) {
-    return "";
-  }
-  const text = String(value).trim();
-  return text.length > max ? text.slice(0, max) : text;
-};
-
-const getTrackKey = (sessionId, path) => `${TRACK_KEY_PREFIX}${sessionId}:${path}`;
-
-const wasRecentlyTracked = (trackKey) => {
-  if (typeof window === "undefined") {
-    return false;
-  }
-
-  const raw = window.sessionStorage.getItem(trackKey);
-  if (!raw) {
-    return false;
-  }
-
-  const lastTrackedAt = Number(raw);
-  if (!Number.isFinite(lastTrackedAt)) {
-    return false;
-  }
-
-  return Date.now() - lastTrackedAt < TRACK_DEDUPE_MS;
-};
-
-const markTrackedNow = (trackKey) => {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  window.sessionStorage.setItem(trackKey, String(Date.now()));
-};
-
-const runWhenIdle = (task) => {
-  if (typeof window === "undefined") {
-    task();
-    return;
-  }
-
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(task, { timeout: 1500 });
-    return;
-  }
-
-  window.setTimeout(task, 120);
-};
-
-export const getVisitorId = () => {
-  if (typeof window === "undefined") {
-    return "";
-  }
-
-  const existing = window.localStorage.getItem(VISITOR_KEY);
+const getVisitorId = () => {
+  const existing = local.get(VISITOR_KEY);
   if (existing) {
     return existing;
   }
-
   const id = generateId();
-  window.localStorage.setItem(VISITOR_KEY, id);
+  local.set(VISITOR_KEY, id);
   return id;
 };
 
-export const trackPageView = (path) => {
-  if (typeof window === "undefined") {
-    return;
+const send = async (sessionId, path, trackKey) => {
+  try {
+    await apiRequest("/visitors/track", {
+      method: "POST",
+      body: {
+        sessionId,
+        path,
+        // Query strings can carry personal data, so only the origin and path are kept.
+        referrer: clamp(document.referrer.split(/[?#]/)[0], 200),
+        title: clamp(document.title, 160),
+        userAgent: clamp(navigator.userAgent, 220),
+      },
+    });
+    session.set(trackKey, String(Date.now()));
+  } catch {
+    // Analytics must never affect the visitor.
+  } finally {
+    inFlight.delete(trackKey);
   }
-
-  const sessionId = clampString(getVisitorId(), 120);
-  const normalizedPath = clampString(path || window.location.pathname, 200) || "/";
-  const trackKey = getTrackKey(sessionId, normalizedPath);
-
-  if (inFlightTrackKeys.has(trackKey) || wasRecentlyTracked(trackKey)) {
-    return;
-  }
-
-  inFlightTrackKeys.add(trackKey);
-  runWhenIdle(async () => {
-    try {
-      await apiRequest("/visitors/track", {
-        method: "POST",
-        body: {
-          sessionId,
-          path: normalizedPath,
-          referrer: clampString(document.referrer || "", 200),
-          title: clampString(document.title || "", 160),
-          userAgent: clampString(navigator.userAgent || "", 220),
-        },
-      });
-      markTrackedNow(trackKey);
-    } catch {
-      // Tracking should never block the UI.
-    } finally {
-      inFlightTrackKeys.delete(trackKey);
-    }
-  });
 };
 
+/** Call only with analytics consent, or for the admin area's security log. */
+export const trackPageView = (path, { ephemeral = false } = {}) => {
+  const sessionId = clamp(ephemeral ? generateId() : getVisitorId(), 120);
+  const normalized = clamp(path, 200) || "/";
+  const trackKey = `${TRACK_KEY_PREFIX}${ephemeral ? "admin" : sessionId}:${normalized}`;
+
+  if (inFlight.has(trackKey) || Date.now() - Number(session.get(trackKey) || 0) < TRACK_DEDUPE_MS) {
+    return;
+  }
+
+  inFlight.add(trackKey);
+  window.setTimeout(() => send(sessionId, normalized, trackKey), 300);
+};

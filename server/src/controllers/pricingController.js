@@ -1,4 +1,4 @@
-﻿import PricingPlan from "../models/PricingPlan.js";
+import PricingPlan from "../models/PricingPlan.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const listPricingPublic = asyncHandler(async (req, res) => {
@@ -18,7 +18,7 @@ export const createPricing = asyncHandler(async (req, res) => {
 
 export const updatePricing = asyncHandler(async (req, res) => {
   const plan = await PricingPlan.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
 
@@ -38,4 +38,3 @@ export const deletePricing = asyncHandler(async (req, res) => {
 
   return res.json({ success: true });
 });
-
