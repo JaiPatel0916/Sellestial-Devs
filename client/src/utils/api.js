@@ -1,15 +1,17 @@
-const normalizeBase = (value = "/api") =>
-  String(value || "/api")
-    .trim()
-    .replace(/\/+$/, "");
+const configuredBase = String(import.meta.env.VITE_API_BASE_URL || "/api")
+  .trim()
+  .replace(/\/+$/, "");
 
-const configuredApiBase = normalizeBase(import.meta.env.VITE_API_BASE_URL || "/api");
-const isSellestialVercelFrontend =
+// Vercel preview deployments proxy /api on their own origin.
+const isPreviewHost =
   typeof window !== "undefined" &&
   window.location.hostname.startsWith("sellestial-devs") &&
   window.location.hostname.endsWith(".vercel.app");
 
-const API_BASE = isSellestialVercelFrontend ? "/api" : configuredApiBase;
+export const API_BASE = isPreviewHost ? "/api" : configuredBase;
+
+const TIMEOUT_MS = 15000;
+let refreshInFlight = null;
 
 const toJson = async (response) => {
   try {
@@ -19,49 +21,59 @@ const toJson = async (response) => {
   }
 };
 
-export const apiRequest = async (
-  path,
-  { method = "GET", body, headers, auth = false, skipRefresh = false } = {}
-) => {
-  const baseHeaders = {
-    ...(body ? { "Content-Type": "application/json" } : {}),
-  };
+const describeFailure = (data, status) => {
+  const fieldErrors = Object.entries(data?.details?.fieldErrors || {});
+  if (fieldErrors.length) {
+    const [field, messages] = fieldErrors[0];
+    return `Please check the ${field} field: ${messages[0]}`;
+  }
+  if (data?.error) {
+    return data.error;
+  }
+  return status >= 500 ? "The server is unavailable. Please try again shortly." : "Request failed.";
+};
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers: {
-      ...baseHeaders,
-      ...headers,
-    },
-    credentials: "include",
-    body: body ? JSON.stringify(body) : undefined,
+// Refresh tokens are single-use, so parallel 401 responses must share one refresh.
+const refreshSession = () => {
+  refreshInFlight ||= apiRequest("/auth/refresh", { method: "POST" }).finally(() => {
+    refreshInFlight = null;
   });
+  return refreshInFlight;
+};
+
+export const apiRequest = async (path, { method = "GET", body, auth = false } = {}) => {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers: {
+        ...(body ? { "Content-Type": "application/json" } : {}),
+        // The server requires this on state-changing requests as CSRF protection.
+        ...(method === "GET" ? {} : { "X-Requested-With": "sellestial-web" }),
+      },
+      credentials: "include",
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    throw new Error("We could not reach the server. Check your connection and try again.");
+  }
 
   const data = await toJson(response);
-
   if (response.ok) {
     return data;
   }
 
-  if (
-    response.status === 401 &&
-    auth &&
-    !skipRefresh &&
-    path !== "/auth/login" &&
-    path !== "/auth/refresh"
-  ) {
+  if (response.status === 401 && auth) {
     try {
-      await apiRequest("/auth/refresh", { method: "POST", skipRefresh: true });
-      return apiRequest(path, { method, body, headers, auth, skipRefresh: true });
+      await refreshSession();
+      return await apiRequest(path, { method, body });
     } catch {
-      // fall through to error handling
+      // Report the original failure below.
     }
   }
 
-  const message = data?.error || "Request failed";
-  const error = new Error(message);
-  error.details = data?.details;
+  const error = new Error(describeFailure(data, response.status));
+  error.status = response.status;
   throw error;
 };
-
-export { API_BASE };

@@ -1,33 +1,28 @@
-﻿import PromoCode from "../models/PromoCode.js";
+import PromoCode from "../models/PromoCode.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 const normalizeCode = (code = "") => code.trim().toUpperCase();
+const LIMIT_REACHED = "Promo code has reached its redemption limit";
 
 const validatePromo = (promo, orderTotal) => {
   if (!promo) {
     return "Promo code not found";
   }
-
   if (!promo.active) {
     return "Promo code is inactive";
   }
-
   if (promo.expiresAt && promo.expiresAt.getTime() < Date.now()) {
     return "Promo code has expired";
   }
-
   if (promo.maxRedemptions && promo.timesRedeemed >= promo.maxRedemptions) {
-    return "Promo code has reached its redemption limit";
+    return LIMIT_REACHED;
   }
-
   if (promo.minSpend && orderTotal !== undefined && orderTotal < promo.minSpend) {
     return `Minimum spend is ${promo.minSpend}`;
   }
-
   if (promo.type === "percent" && promo.amount > 100) {
     return "Promo code percent value is invalid";
   }
-
   return null;
 };
 
@@ -43,12 +38,8 @@ export const createPromo = asyncHandler(async (req, res) => {
 });
 
 export const updatePromo = asyncHandler(async (req, res) => {
-  if (req.body.code) {
-    req.body.code = normalizeCode(req.body.code);
-  }
-
   const promo = await PromoCode.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
 
@@ -69,11 +60,8 @@ export const deletePromo = asyncHandler(async (req, res) => {
 });
 
 export const validatePromoPublic = asyncHandler(async (req, res) => {
-  const code = normalizeCode(req.body.code);
-  const orderTotal = req.body.orderTotal;
-
-  const promo = await PromoCode.findOne({ code });
-  const error = validatePromo(promo, orderTotal);
+  const promo = await PromoCode.findOne({ code: normalizeCode(req.body.code) });
+  const error = validatePromo(promo, req.body.orderTotal);
 
   if (error) {
     return res.status(400).json({ valid: false, error });
@@ -92,20 +80,28 @@ export const validatePromoPublic = asyncHandler(async (req, res) => {
   });
 });
 
-export const redeemPromoPublic = asyncHandler(async (req, res) => {
-  const code = normalizeCode(req.body.code);
-  const orderTotal = req.body.orderTotal;
-
-  const promo = await PromoCode.findOne({ code });
-  const error = validatePromo(promo, orderTotal);
+export const redeemPromo = asyncHandler(async (req, res) => {
+  const promo = await PromoCode.findOne({ code: normalizeCode(req.body.code) });
+  const error = validatePromo(promo, req.body.orderTotal);
 
   if (error) {
     return res.status(400).json({ valid: false, error });
   }
 
-  promo.timesRedeemed += 1;
-  await promo.save();
+  // The limit is re-checked inside the write so simultaneous redemptions cannot exceed it.
+  const redeemed = await PromoCode.findOneAndUpdate(
+    {
+      _id: promo._id,
+      active: true,
+      $or: [{ maxRedemptions: null }, { $expr: { $lt: ["$timesRedeemed", "$maxRedemptions"] } }],
+    },
+    { $inc: { timesRedeemed: 1 } },
+    { returnDocument: "after" }
+  );
+
+  if (!redeemed) {
+    return res.status(400).json({ valid: false, error: LIMIT_REACHED });
+  }
 
   return res.json({ success: true });
 });
-

@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
+const ALGORITHM = "HS256";
+
 const getSecrets = () => ({
   access: process.env.ACCESS_TOKEN_SECRET || "",
   refresh: process.env.REFRESH_TOKEN_SECRET || "",
@@ -11,64 +13,45 @@ const getSecrets = () => ({
 
 const isProduction = () => process.env.NODE_ENV === "production";
 
+const sign = (claims, secret, expiresIn, issuer) =>
+  // jwtid keeps two tokens issued within the same second distinct.
+  jwt.sign(claims, secret, { algorithm: ALGORITHM, expiresIn, issuer, jwtid: crypto.randomUUID() });
+
 export const signAccessToken = (user) => {
   const { access, issuer, accessTtl } = getSecrets();
-  return jwt.sign(
-    {
-      sub: user.id,
-      role: user.role,
-      email: user.email,
-    },
-    access,
-    {
-      expiresIn: accessTtl,
-      issuer,
-    }
-  );
+  return sign({ sub: user.id, role: user.role, email: user.email }, access, accessTtl, issuer);
 };
 
 export const signRefreshToken = (user) => {
   const { refresh, issuer, refreshTtl } = getSecrets();
-  return jwt.sign(
-    {
-      sub: user.id,
-      role: user.role,
-    },
-    refresh,
-    {
-      expiresIn: refreshTtl,
-      issuer,
-    }
-  );
+  return sign({ sub: user.id, role: user.role }, refresh, refreshTtl, issuer);
 };
 
-export const verifyRefreshToken = (token) => {
+export const verifyAccessToken = (token) => {
+  const { access, issuer } = getSecrets();
+  return jwt.verify(token, access, { issuer, algorithms: [ALGORITHM] });
+};
+
+export const verifyRefreshToken = (token, options = {}) => {
   const { refresh, issuer } = getSecrets();
-  return jwt.verify(token, refresh, { issuer });
+  return jwt.verify(token, refresh, { issuer, algorithms: [ALGORITHM], ...options });
 };
 
-export const hashToken = (token) =>
-  crypto.createHash("sha256").update(token).digest("hex");
+export const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 
-export const getAccessCookieOptions = () => ({
+const baseCookieOptions = () => ({
   httpOnly: true,
   secure: isProduction(),
-  sameSite: isProduction() ? "none" : "lax",
-  maxAge: 15 * 60 * 1000,
+  sameSite: process.env.COOKIE_SAMESITE || (isProduction() ? "none" : "lax"),
 });
 
-export const getRefreshCookieOptions = () => ({
-  httpOnly: true,
-  secure: isProduction(),
-  sameSite: isProduction() ? "none" : "lax",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-  path: "/api/auth",
-});
+export const getAccessCookieOptions = () => ({ ...baseCookieOptions(), path: "/" });
+export const getRefreshCookieOptions = () => ({ ...baseCookieOptions(), path: "/api/auth" });
+
+export const ACCESS_COOKIE_MAX_AGE = 15 * 60 * 1000;
+export const REFRESH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
 export const decodeExpiry = (token) => {
   const decoded = jwt.decode(token);
-  if (!decoded || !decoded.exp) {
-    return null;
-  }
-  return new Date(decoded.exp * 1000);
+  return decoded?.exp ? new Date(decoded.exp * 1000) : null;
 };

@@ -1,7 +1,9 @@
-﻿const parseAllowlist = () =>
+import { getClientIp, normalizeIp } from "../utils/clientIp.js";
+
+const parseAllowlist = () =>
   (process.env.ADMIN_IP_ALLOWLIST || "")
     .split(",")
-    .map((value) => value.trim())
+    .map((value) => normalizeIp(value.trim()))
     .filter(Boolean);
 
 export const ipAllowlist = (req, res, next) => {
@@ -10,9 +12,7 @@ export const ipAllowlist = (req, res, next) => {
     return next();
   }
 
-  const forwarded = req.headers["x-forwarded-for"];
-  const ip = typeof forwarded === "string" && forwarded.length > 0 ? forwarded.split(",")[0].trim() : req.ip;
-
+  const ip = getClientIp(req);
   if (!ip || !allowlist.includes(ip)) {
     return res.status(403).json({ error: "IP not allowed" });
   }

@@ -1,31 +1,16 @@
-const DEFAULT_ADMIN_ROUTE_SEGMENT = "admin-rishi-jai-qwerty";
+const toHex = (buffer) => [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 
-const sanitizeRouteSegment = (value, fallback = DEFAULT_ADMIN_ROUTE_SEGMENT) => {
-  const raw = String(value || "").trim();
-  const segment = raw.replace(/^\/+|\/+$/g, "");
-
-  if (!segment) {
-    return fallback;
+/**
+ * Returns the admin path segment when the current URL is the admin panel, otherwise null.
+ * The comparison is by hash, so the bundle never contains the path itself. This only hides
+ * the address; access control is enforced by the server.
+ */
+export const matchAdminSegment = async (pathname) => {
+  const segment = String(pathname || "").replace(/^\/+|\/+$/g, "");
+  if (!__ADMIN_ROUTE_HASH__ || !window.crypto?.subtle || !/^[A-Za-z0-9-]+$/.test(segment)) {
+    return null;
   }
 
-  return /^[A-Za-z0-9-]+$/.test(segment) ? segment : fallback;
-};
-
-const ADMIN_ROUTE_SEGMENT = sanitizeRouteSegment(import.meta.env.VITE_ADMIN_ROUTE_SEGMENT);
-
-export const ADMIN_PANEL_PATH = `/${ADMIN_ROUTE_SEGMENT}`;
-export const ADMIN_API_PREFIX = `/${ADMIN_ROUTE_SEGMENT}`;
-
-export const adminApiPath = (path = "") => {
-  const suffix = String(path || "").trim();
-  if (!suffix || suffix === "/") {
-    return ADMIN_API_PREFIX;
-  }
-
-  return `${ADMIN_API_PREFIX}${suffix.startsWith("/") ? suffix : `/${suffix}`}`;
-};
-
-export const isAdminPanelPath = (pathname = "") => {
-  const target = String(pathname || "");
-  return target === ADMIN_PANEL_PATH || target.startsWith(`${ADMIN_PANEL_PATH}/`);
+  const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(segment));
+  return toHex(digest) === __ADMIN_ROUTE_HASH__ ? segment : null;
 };

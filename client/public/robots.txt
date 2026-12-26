@@ -1,8 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin
-Disallow: /admin-rishi-jai-qwerty
 
 Sitemap: https://www.sellestial.dev/sitemap.xml
-Host: https://www.sellestial.dev

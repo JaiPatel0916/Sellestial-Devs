@@ -1,9 +1,10 @@
-﻿import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
 import User from "../models/User.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
+  ACCESS_COOKIE_MAX_AGE,
+  REFRESH_COOKIE_MAX_AGE,
   decodeExpiry,
   getAccessCookieOptions,
   getRefreshCookieOptions,
@@ -13,56 +14,77 @@ import {
   verifyRefreshToken,
 } from "../utils/tokens.js";
 
+const MAX_FAILED_LOGINS = 10;
+const LOCK_DURATION_MS = 15 * 60 * 1000;
+// One message for every failure, so responses never reveal which emails exist.
+const LOGIN_FAILED = "Invalid email or password, or the account is temporarily locked.";
+
+let decoyHash;
+const getDecoyHash = () => {
+  decoyHash ||= bcrypt.hash("decoy-password-for-timing", 12);
+  return decoyHash;
+};
+
 const ensureSecrets = () => {
-  const access = process.env.ACCESS_TOKEN_SECRET || "";
-  const refresh = process.env.REFRESH_TOKEN_SECRET || "";
-  if (!access || !refresh) {
+  if (!process.env.ACCESS_TOKEN_SECRET || !process.env.REFRESH_TOKEN_SECRET) {
     throw new Error("ACCESS_TOKEN_SECRET and REFRESH_TOKEN_SECRET must be configured");
   }
 };
 
-const sanitizeUser = (user) => ({
-  id: user.id,
-  email: user.email,
-  role: user.role,
-});
+const sanitizeUser = (user) => ({ id: user.id, email: user.email, role: user.role });
 
 const pruneTokens = (tokens = []) => {
   const now = Date.now();
   return tokens.filter((token) => !token.expiresAt || token.expiresAt.getTime() > now).slice(-5);
 };
 
+const startSession = async (res, user, previousTokens) => {
+  const accessToken = signAccessToken(user);
+  const refreshToken = signRefreshToken(user);
+
+  user.refreshTokens = pruneTokens([
+    ...previousTokens,
+    { tokenHash: hashToken(refreshToken), createdAt: new Date(), expiresAt: decodeExpiry(refreshToken) },
+  ]);
+  await user.save();
+
+  res.cookie("access_token", accessToken, { ...getAccessCookieOptions(), maxAge: ACCESS_COOKIE_MAX_AGE });
+  res.cookie("refresh_token", refreshToken, { ...getRefreshCookieOptions(), maxAge: REFRESH_COOKIE_MAX_AGE });
+
+  return res.json({ user: sanitizeUser(user) });
+};
+
+const recordFailedLogin = async (user) => {
+  const failures = user.failedLogins + 1;
+  const shouldLock = failures >= MAX_FAILED_LOGINS;
+  await User.updateOne(
+    { _id: user._id },
+    {
+      failedLogins: shouldLock ? 0 : failures,
+      lockedUntil: shouldLock ? new Date(Date.now() + LOCK_DURATION_MS) : null,
+    }
+  );
+};
+
 export const login = asyncHandler(async (req, res) => {
   ensureSecrets();
   const email = req.body.email.toLowerCase();
-  const password = req.body.password;
-
   const user = await User.findOne({ email });
-  if (!user) {
-    return res.status(401).json({ error: "Invalid email or password" });
+
+  // Always run bcrypt so a missing account takes as long as a wrong password.
+  const passwordMatches = await bcrypt.compare(req.body.password, user?.passwordHash || (await getDecoyHash()));
+  const isLocked = Boolean(user?.lockedUntil && user.lockedUntil.getTime() > Date.now());
+
+  if (!user || isLocked || !passwordMatches) {
+    if (user && !isLocked) {
+      await recordFailedLogin(user);
+    }
+    return res.status(401).json({ error: LOGIN_FAILED });
   }
 
-  const ok = await bcrypt.compare(password, user.passwordHash);
-  if (!ok) {
-    return res.status(401).json({ error: "Invalid email or password" });
-  }
-
-  const accessToken = signAccessToken(user);
-  const refreshToken = signRefreshToken(user);
-  const refreshHash = hashToken(refreshToken);
-
-  const nextTokens = pruneTokens([
-    ...user.refreshTokens,
-    { tokenHash: refreshHash, createdAt: new Date(), expiresAt: decodeExpiry(refreshToken) },
-  ]);
-
-  user.refreshTokens = nextTokens;
-  await user.save();
-
-  res.cookie("access_token", accessToken, getAccessCookieOptions());
-  res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
-
-  return res.json({ user: sanitizeUser(user) });
+  user.failedLogins = 0;
+  user.lockedUntil = null;
+  return startSession(res, user, user.refreshTokens);
 });
 
 export const refresh = asyncHandler(async (req, res) => {
@@ -81,53 +103,34 @@ export const refresh = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findById(payload.sub);
-  if (!user) {
-    return res.status(401).json({ error: "Invalid refresh token" });
-  }
-
   const tokenHash = hashToken(refreshToken);
-  const existing = user.refreshTokens.find((token) => token.tokenHash === tokenHash);
-  if (!existing) {
+  if (!user?.refreshTokens.some((token) => token.tokenHash === tokenHash)) {
     return res.status(401).json({ error: "Invalid refresh token" });
   }
 
-  const accessToken = signAccessToken(user);
-  const newRefreshToken = signRefreshToken(user);
-  const newRefreshHash = hashToken(newRefreshToken);
-
-  const remaining = user.refreshTokens.filter((token) => token.tokenHash !== tokenHash);
-  const nextTokens = pruneTokens([
-    ...remaining,
-    { tokenHash: newRefreshHash, createdAt: new Date(), expiresAt: decodeExpiry(newRefreshToken) },
-  ]);
-
-  user.refreshTokens = nextTokens;
-  await user.save();
-
-  res.cookie("access_token", accessToken, getAccessCookieOptions());
-  res.cookie("refresh_token", newRefreshToken, getRefreshCookieOptions());
-
-  return res.json({ user: sanitizeUser(user) });
+  return startSession(
+    res,
+    user,
+    user.refreshTokens.filter((token) => token.tokenHash !== tokenHash)
+  );
 });
 
 export const logout = asyncHandler(async (req, res) => {
   const refreshToken = req.cookies?.refresh_token;
 
   if (refreshToken) {
-    let payload;
+    let payload = null;
     try {
-      payload = jwt.decode(refreshToken);
+      payload = verifyRefreshToken(refreshToken, { ignoreExpiration: true });
     } catch {
-      payload = null;
+      // A forged or corrupt token has no session to revoke.
     }
 
     if (payload?.sub) {
-      const user = await User.findById(payload.sub);
-      if (user) {
-        const tokenHash = hashToken(refreshToken);
-        user.refreshTokens = user.refreshTokens.filter((token) => token.tokenHash !== tokenHash);
-        await user.save();
-      }
+      await User.updateOne(
+        { _id: payload.sub },
+        { $pull: { refreshTokens: { tokenHash: hashToken(refreshToken) } } }
+      );
     }
   }
 
@@ -139,6 +142,10 @@ export const logout = asyncHandler(async (req, res) => {
 
 export const me = asyncHandler(async (req, res) => {
   if (!req.user) {
+    // An expired access cookie with a live refresh cookie should trigger a refresh, not a sign-out.
+    if (req.cookies?.refresh_token) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
     return res.json({ user: null });
   }
 

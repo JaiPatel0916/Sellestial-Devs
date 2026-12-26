@@ -1,4 +1,4 @@
-﻿import mongoose from "mongoose";
+import mongoose from "mongoose";
 
 const refreshTokenSchema = new mongoose.Schema(
   {
@@ -15,6 +15,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ["admin"], default: "admin" },
     refreshTokens: { type: [refreshTokenSchema], default: [] },
+    failedLogins: { type: Number, default: 0 },
+    lockedUntil: { type: Date, default: null },
   },
   { timestamps: true }
 );
@@ -27,6 +29,8 @@ userSchema.set("toJSON", {
     delete ret._id;
     delete ret.passwordHash;
     delete ret.refreshTokens;
+    delete ret.failedLogins;
+    delete ret.lockedUntil;
     return ret;
   },
 });

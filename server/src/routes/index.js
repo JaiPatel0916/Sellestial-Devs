@@ -1,30 +1,19 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 
+import { getAdminRouteSegment } from "../config/adminRoute.js";
 import adminRoutes from "./admin/index.js";
 import publicRoutes from "./public/index.js";
 
-const router = Router();
-const DEFAULT_ADMIN_ROUTE_SEGMENT = "admin-rishi-jai-qwerty";
+export const createRoutes = () => {
+  const router = Router();
+  router.use("/api", publicRoutes);
 
-const sanitizeRouteSegment = (value, fallback = DEFAULT_ADMIN_ROUTE_SEGMENT) => {
-  const raw = String(value || "").trim();
-  const segment = raw.replace(/^\/+|\/+$/g, "");
-
-  if (!segment) {
-    return fallback;
+  const segment = getAdminRouteSegment();
+  if (segment) {
+    router.use(`/api/${segment}`, adminRoutes);
+  } else {
+    console.warn("ADMIN_ROUTE_SEGMENT is not set, so the admin API is disabled.");
   }
 
-  if (!/^[A-Za-z0-9-]+$/.test(segment)) {
-    throw new Error("ADMIN_ROUTE_SEGMENT must contain only letters, numbers, and hyphens.");
-  }
-
-  return segment;
+  return router;
 };
-
-const adminRouteSegment = sanitizeRouteSegment(process.env.ADMIN_ROUTE_SEGMENT);
-
-router.use("/api", publicRoutes);
-router.use(`/api/${adminRouteSegment}`, adminRoutes);
-
-export default router;
-
